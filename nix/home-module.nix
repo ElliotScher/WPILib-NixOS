@@ -1,0 +1,56 @@
+{ config, lib, pkgs, ... }:
+let
+  cfg = config.programs.wpilib;
+  icons = {
+    snowflake = ../icons/snowflake.svg;
+    split = ../icons/split.svg;
+    nixos-colors = ../icons/nixos-colors.svg;
+  };
+in
+{
+  options.programs.wpilib = {
+    enable = lib.mkEnableOption "the WPILib launcher (the `wpilib` command and app)";
+
+    package = lib.mkOption {
+      type = lib.types.package;
+      default = import ./launcher.nix { inherit pkgs; inherit (cfg) searchRoot vscodeSettings; };
+      defaultText = lib.literalMD "the launcher, with the options below";
+      description = "The launcher to install.";
+    };
+
+    searchRoot = lib.mkOption {
+      type = lib.types.str;
+      default = config.home.homeDirectory;
+      defaultText = lib.literalExpression "config.home.homeDirectory";
+      example = "/home/me/robots";
+      description = "Where the app looks for robot projects.";
+    };
+
+    vscodeSettings = lib.mkOption {
+      type = (pkgs.formats.json { }).type;
+      default = { };
+      example = { "workbench.startupEditor" = "none"; };
+      description = "VS Code settings for every WPILib version.";
+    };
+
+    icon = lib.mkOption {
+      type = lib.types.either (lib.types.enum (lib.attrNames icons)) lib.types.path;
+      default = "snowflake";
+      description = "The app's icon: one of those in icons/, or a path to an image.";
+    };
+  };
+
+  config = lib.mkIf cfg.enable {
+    home.packages = [ cfg.package ];
+
+    xdg.desktopEntries.wpilib = {
+      name = "WPILib";
+      genericName = "Robot Project Launcher";
+      exec = lib.getExe cfg.package;
+      icon = "${icons.${toString cfg.icon} or cfg.icon}";
+      comment = cfg.package.meta.description;
+      categories = [ "Development" "IDE" ];
+      settings.StartupWMClass = "wpilib";
+    };
+  };
+}

@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- The WPILib logo with the NixOS snowflake in place of its center slash.
+     Built from vscode-wpilib's wpilib-icon.svg and nixos-icons' nix-snowflake.svg. -->
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="900" height="900" viewBox="0 0 238.124 238.124">
+  <defs>
+    <linearGradient id="light" gradientUnits="userSpaceOnUse" gradientTransform="translate(70.650339,-1055.1511)" x1="200.59668" y1="351.41116" x2="290.08701" y2="506.18814">
+      <stop offset="0" stop-color="#699ad7"/>
+      <stop offset="0.24345198" stop-color="#7eb1dd"/>
+      <stop offset="1" stop-color="#7ebae4"/>
+    </linearGradient>
+    <linearGradient id="dark" gradientUnits="userSpaceOnUse" gradientTransform="translate(864.69589,-1491.3405)" x1="-584.19934" y1="782.33563" x2="-496.29703" y2="937.71399">
+      <stop offset="0" stop-color="#415e9a"/>
+      <stop offset="0.23168644" stop-color="#4a6baf"/>
+      <stop offset="1" stop-color="#5277c3"/>
+    </linearGradient>
+    <path id="lambda" d="m 309.54892,-710.38827 122.19683,211.67512 -56.15706,0.5268 -32.6236,-56.8692 -32.85645,56.5653 -27.90237,-0.011 -14.29086,-24.6896 46.81047,-80.4901 -33.22946,-57.8257 z"/>
+  </defs>
+  <g transform="matrix(4.4763239,0,0,4.7111031,0.43515434,-262.66882)">
+    <g fill="#aa182c">
+      <polygon points="25.12,94.63 24.44,97.67 12.55,97.67 0.04,81.59 12.55,65.51 23.79,65.51 23.79,68.54 14.04,68.54 3.89,81.59 14.04,94.63"/>
+      <polygon points="19.23,91.38 19.04,91.53 15.51,91.53 7.82,81.59 15.51,71.64 19.34,71.64 11.66,81.59"/>
+    </g>
+    <g fill="#4d4e4e">
+      <polygon points="27.88,68.54 28.56,65.51 40.44,65.51 52.94,81.59 40.44,97.67 29.2,97.67 29.2,94.63 38.95,94.63 49.1,81.59 38.95,68.54"/>
+      <polygon points="33.76,91.38 33.96,91.53 37.48,91.53 45.17,81.59 37.48,71.64 33.66,71.64 41.34,81.59"/>
+    </g>
+  </g>
+  <g transform="translate(119.06,121.7) scale(0.205) translate(-407.33,715.83)">
+    <g fill="url(#light)">
+      <use xlink:href="#lambda"/>
+      <use xlink:href="#lambda" transform="rotate(120,407.33,-715.83)"/>
+      <use xlink:href="#lambda" transform="rotate(-120,407.33,-715.83)"/>
+    </g>
+    <g fill="url(#dark)">
+      <use xlink:href="#lambda" transform="rotate(60,407.33,-715.83)"/>
+      <use xlink:href="#lambda" transform="rotate(180,407.33,-715.83)"/>
+      <use xlink:href="#lambda" transform="rotate(-60,407.33,-715.83)"/>
+    </g>
+  </g>
+</svg>
