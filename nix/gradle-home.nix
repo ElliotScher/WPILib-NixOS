@@ -4,18 +4,10 @@
 #
 # Downloads are shared with ~/.gradle through links, and the user's own
 # gradle.properties and init scripts still apply.
-{ lib, buildEnv, writeText, writeShellScript, coreutils
-, libglvnd, mesa, libx11, libxcb, libxcursor, libxext, libxi, libxinerama, libxrandr, libxrender, libxxf86vm
-}:
+{ callPackage, writeText, writeShellScript, coreutils }:
 let
   # What GLFW (inside the simulator GUI, halsim_gui) dlopen()s.
-  guiLibs = buildEnv {
-    name = "wpilib-sim-gui-libs";
-    paths = map lib.getLib [
-      libglvnd mesa libx11 libxcb libxcursor libxext libxi libxinerama libxrandr libxrender libxxf86vm
-    ];
-    pathsToLink = [ "/lib" ];
-  };
+  guiLibs = callPackage ./gui-libs.nix { };
 
   # halsim_gui dlopen()s the GL and X11 libraries itself, and that only searches
   # LD_LIBRARY_PATH - which GradleRIO sets to the project's extracted JNI

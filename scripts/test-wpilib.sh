@@ -18,9 +18,14 @@ mkdir -p "$tmp/hub"
 v=$tmp/hub/versions.json
 cat >"$v" <<'J'
 {
-  "2026.1.1-beta-1": { "jdk": 17, "sha256": "x" },
-  "2026.2.1": { "jdk": 17, "sha256": "x" },
-  "2027.0.0-alpha-8": { "jdk": 25, "sha256": "x" }
+  "2026.1.1-beta-1": { "jdk": 17, "tools": {} },
+  "2026.2.1": { "jdk": 17, "tools": {
+    "Glass": { "kind": "native", "version": "2026.2.1" },
+    "Shuffleboard": { "kind": "java", "version": "2026.2.1" },
+    "AdvantageScope": { "kind": "advantagescope", "version": "26.0.0" } } },
+  "2027.0.0-alpha-8": { "jdk": 25, "tools": {} },
+  "2027.1-1.0-beta": { "jdk": 25, "tools": {
+    "Glass": { "kind": "native", "version": "2027.1-1.0-beta" } } }
 }
 J
 
@@ -36,6 +41,7 @@ project "$root/core" java '    // id "org.wpilib.GradleRIO" version "2027.0.0-al
     id "org.wpilib.GradleRIO" version "2027.0.0-alpha-8"'
 project "$root/kts" java '    id("org.wpilib.GradleRIO") version "2027.0.0-alpha-8"' build.gradle.kts
 project "$root/old" java '    id "edu.wpi.first.GradleRIO" version "2025.3.2"'
+project "$root/beta" java '    id "org.wpilib.GradleRIO" version "2027.1-1.0-beta"'
 project "$root/rio/build/copy" java ''
 project "$root/core/.generated/copy" java ''
 
@@ -47,6 +53,12 @@ if project_pin "$tmp" >/dev/null; then echo "FAIL: pin without a project" >&2; e
 
 eq "exact version" 2026.1.1-beta-1 "$(resolve_version "$v" 2026.1.1-beta-1)"
 eq "same-season fallback" 2026.2.1 "$(resolve_version "$v" 2026.2.2)"
+eq "2027 beta pin" 2027.1-1.0-beta "$(resolve_version "$v" "$(project_pin "$root/beta")")"
+eq "newest version" 2027.1-1.0-beta "$(newest_version "$v")"
+eq "version sort" "2026.1.1-beta-1 2026.1.1 2027.0.0-alpha-8 2027.0.0-alpha-10 2027.1-1.0-beta 2027.1-1.0" \
+  "$(printf '%s\n' 2027.1-1.0 2027.0.0-alpha-10 2026.1.1 2027.1-1.0-beta 2026.1.1-beta-1 2027.0.0-alpha-8 | sort_versions | paste -sd ' ')"
+eq "tools of a version" "glass shuffleboard advantagescope" "$(version_tools "$v" 2026.2.1 | cut -f1 | paste -sd ' ')"
+eq "tool versions" "Glass 2027.1-1.0-beta" "$(version_tools "$v" 2027.1-1.0-beta | cut -f2,3 | tr '\t' ' ')"
 if resolve_version "$v" 2025.3.2 >/dev/null; then echo "FAIL: resolved 2025" >&2; exit 1; fi
 
 eq "java sim" simulateJava "$(gradle_task sim java 2026.2.1)"
@@ -57,7 +69,7 @@ eq "java sim, 2027 release" run "$(gradle_task sim java 2027.1.1)"
 eq "cpp sim" simulateNative "$(gradle_task sim "$(project_language "$root/cpp")" 2027.0.0-alpha-8)"
 eq "build task" build "$(gradle_task build java 2027.0.0-alpha-8)"
 
-eq "projects, without build output" "core cpp kts old rio" \
+eq "projects, without build output" "beta core cpp kts old rio" \
   "$(find_projects "$root" | sed 's|.*/||' | paste -sd ' ')"
 
 recent=$tmp/state/recent
@@ -81,6 +93,33 @@ eq "one shared copy, unused pruned" 1 "$(find "$data/shared" -mindepth 1 -maxdep
 eq "extensions synced" "mine ms-vscode.cpptools redhat.java vscjava.vscode-java-debug" "$(cd "$data/1/extensions" && echo *)"
 [ -L "$data/1/extensions/redhat.java" ] && [ ! -L "$data/1/extensions/vscjava.vscode-java-debug" ] ||
   { echo "FAIL: java-debug must be a real copy, the rest links" >&2; exit 1; }
+
+# VS Code's Start Tool menu.
+ext=$tmp/exts
+mkdir -p "$ext/old/wpilibsuite.vscode-wpilib-2026.2.1/out" "$ext/xdg/wpilibsuite.vscode-wpilib-2027.0.0-alpha-8/out" \
+  "$ext/beta/wpilibsuite.vscode-wpilib-2027.1-1.0-beta/out"
+for e in old/wpilibsuite.vscode-wpilib-2026.2.1 xdg/wpilibsuite.vscode-wpilib-2027.0.0-alpha-8; do
+  echo '{ "command": "wpilibcore.startTool" }' >"$ext/$e/package.json"
+done
+echo '{}' >"$ext/beta/wpilibsuite.vscode-wpilib-2027.1-1.0-beta/package.json"
+echo 'os.homedir()' >"$ext/old/wpilibsuite.vscode-wpilib-2026.2.1/out/extension.js"
+echo 'env.XDG_DATA_HOME' >"$ext/xdg/wpilibsuite.vscode-wpilib-2027.0.0-alpha-8/out/extension.js"
+eq "home, 2026" "$HOME/wpilib/2026" "$(extension_home "$ext/old" 2026)"
+eq "home, 2027 alpha" "/x/wpilib/2027" "$(XDG_DATA_HOME=/x extension_home "$ext/xdg" 2027)"
+eq "home, relative XDG_DATA_HOME ignored" "$HOME/.local/share/wpilib/2027" "$(XDG_DATA_HOME=x extension_home "$ext/xdg" 2027)"
+if extension_home "$ext/beta" 2027 >/dev/null; then echo "FAIL: beta has no Start Tool" >&2; exit 1; fi
+
+home=$tmp/wpilib-home
+sync_home_tools "$home" /store/tools-a Glass AdvantageScope
+eq "start tool links" "/store/tools-a/bin/glass /store/tools-a/bin/glass /store/tools-a/bin/advantagescope" \
+  "$(readlink "$home/tools/Glass" "$home/tools/glass" "$home/tools/advantagescope" | paste -sd " ")"
+eq "tools.json" '["Glass","AdvantageScope"]' "$(jq -c 'map(.name)' "$home/tools/tools.json")"
+sync_home_tools "$home" /store/tools-b Glass
+eq "relinked for another version" "Glass glass" "$(cd "$home/tools" && find . -type l -printf '%f\n' | LC_ALL=C sort | paste -sd ' ')"
+mkdir -p "$tmp/real/tools"
+echo real >"$tmp/real/tools/tools.json"
+if sync_home_tools "$tmp/real" /store/tools-a Glass; then echo "FAIL: touched a real install" >&2; exit 1; fi
+eq "real install left alone" real "$(cat "$tmp/real/tools/tools.json")"
 
 # The whole command, with `nix` printing what it was asked to enter.
 mkdir "$tmp/bin"
@@ -127,5 +166,22 @@ has "not a project" "not a WPILib project" "$out"
 if out=$(run build "$tmp/nope"); then echo "FAIL: missing directory" >&2; exit 1; fi
 has "missing directory" "no such directory: $tmp/nope" "$out"
 if run frobnicate >/dev/null; then echo "FAIL: bad action" >&2; exit 1; fi
+
+out=$(run build "$root/beta")
+has "beta pin used as is" "ENTER 2027.1-1.0-beta" "$out"
+[[ $out != *"no separate tools"* ]] || { echo "FAIL: beta fell back" >&2; exit 1; }
+out=$(cd "$tmp" && run tool glass)
+has "tool outside a project: newest" "ENTER 2027.1-1.0-beta" "$out"
+has "tool started" $'ARG tool\nARG '"$tmp"$'\nARG 2027.1-1.0-beta\nARG glass' "$out"
+out=$(run tool Shuffleboard "$root/rio" -- --x "a b")
+has "tool of the project's version" "ENTER 2026.2.1" "$out"
+has "tool name and args" $'ARG shuffleboard\nARG --x\nARG a b' "$out"
+if out=$(run tool shuffleboard "$root/beta"); then echo "FAIL: 2027 has no Shuffleboard" >&2; exit 1; fi
+has "unknown tool" "WPILib 2027.1-1.0-beta has no tool 'shuffleboard'; it has: glass" "$out"
+if run tool >/dev/null; then echo "FAIL: tool without a name" >&2; exit 1; fi
+out=$(run tools --version 2026.2.1)
+has "tools listed" "advantagescope           AdvantageScope           26.0.0" "$out"
+out=$(cd "$root/rio" && run tools)
+has "tools of the project's version" "tools of WPILib 2026.2.1" "$out"
 
 echo "all wpilib tests passed"

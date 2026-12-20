@@ -1,6 +1,7 @@
 { config, lib, pkgs, ... }:
 let
   cfg = config.programs.wpilib;
+  inherit (import ./versions.nix { inherit lib; }) versions defaultToolsVersion;
   icons = {
     snowflake = ../icons/snowflake.svg;
     split = ../icons/split.svg;
@@ -39,19 +40,46 @@ in
       default = "snowflake";
       description = "The app's icon: one of those in icons/, or a path to an image.";
     };
-  };
 
-  config = lib.mkIf cfg.enable {
-    home.packages = [ cfg.package ];
+    tools = {
+      # The launcher's versions always use their own tools; these are for
+      # starting from the app menu or a terminal without it.
+      enable = lib.mkEnableOption "one WPILib version's tools (Glass, SysId, AdvantageScope...) and their app entries";
 
-    xdg.desktopEntries.wpilib = {
-      name = "WPILib";
-      genericName = "Robot Project Launcher";
-      exec = lib.getExe cfg.package;
-      icon = "${icons.${toString cfg.icon} or cfg.icon}";
-      comment = cfg.package.meta.description;
-      categories = [ "Development" "IDE" ];
-      settings.StartupWMClass = "wpilib";
+      version = lib.mkOption {
+        type = lib.types.enum (lib.attrNames versions);
+        default = defaultToolsVersion;
+        defaultText = lib.literalMD "the newest full release";
+        example = "2027.1-1.0-beta";
+        description = "The WPILib version whose tools to install.";
+      };
+
+      package = lib.mkOption {
+        type = lib.types.package;
+        default = (import ./tools.nix { inherit pkgs; inherit (cfg.tools) version; spec = versions.${cfg.tools.version}; }).all;
+        defaultText = lib.literalMD "the tools of `programs.wpilib.tools.version`";
+        description = "The tools to install.";
+      };
     };
   };
+
+  config = lib.mkMerge [
+    (lib.mkIf cfg.enable {
+      home.packages = [ cfg.package ];
+
+      xdg.desktopEntries.wpilib = {
+        name = "WPILib";
+        genericName = "Robot Project Launcher";
+        exec = lib.getExe cfg.package;
+        icon = "${icons.${toString cfg.icon} or cfg.icon}";
+        comment = cfg.package.meta.description;
+        categories = [ "Development" "IDE" ];
+        settings.StartupWMClass = "wpilib";
+      };
+    })
+
+    (lib.mkIf cfg.tools.enable {
+      home.packages = [ cfg.tools.package ];
+    })
+  ];
 }

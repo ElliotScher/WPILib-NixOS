@@ -23,12 +23,71 @@ project_language() {
   if [ "$lang" = cpp ]; then echo cpp; else echo java; fi
 }
 
+# sort_versions: stdin's versions, oldest first. A prerelease sorts before its
+# release (`~` sorts first in sort -V); only real prerelease suffixes count, as
+# 2027 versions have a "-" of their own (2027.1-1.0-beta, then 2027.1-1.0).
+sort_versions() {
+  sed -E 's/-(alpha|beta|rc)/~\1/' | sort -V | sed 's/~/-/'
+}
+
 list_versions() { # VERSIONS
   jq -r 'keys_unsorted[]' "$1"
 }
 
 version_jdk() { # VERSIONS VERSION
   jq -er --arg v "$2" '.[$v].jdk // empty' "$1"
+}
+
+# version_tools VERSIONS VERSION: "COMMAND<TAB>NAME<TAB>TOOL VERSION" for each
+# of VERSION's tools.
+version_tools() {
+  jq -er --arg v "$2" '.[$v].tools // empty | to_entries[]
+    | "\(.key | ascii_downcase)\t\(.key)\t\(.value.version)"' "$1"
+}
+
+# newest_version VERSIONS: the last (newest) version.
+newest_version() {
+  jq -er 'keys_unsorted | last' "$1"
+}
+
+# extension_home EXTENSIONS YEAR: the WPILib home directory the WPILib
+# extension in EXTENSIONS uses, if it has a Start Tool command at all. It moved
+# under $XDG_DATA_HOME during the 2027 alphas, and the command was dropped in
+# the 2027 beta.
+extension_home() {
+  local ext
+  for ext in "$1"/wpilibsuite.vscode-wpilib*; do
+    grep -qF wpilibcore.startTool "$ext/package.json" 2>/dev/null || return 1
+    if grep -qF XDG_DATA_HOME "$ext/out/extension.js"; then
+      local data=${XDG_DATA_HOME:-}
+      [[ $data == /* ]] || data=$HOME/.local/share
+      echo "$data/wpilib/$2"
+    else
+      echo "$HOME/wpilib/$2"
+    fi
+    return 0
+  done
+  return 1
+}
+
+# sync_home_tools HOME TOOLS NAME...: makes VS Code's Start Tool menu offer the
+# tools in TOOLS/bin: HOME/tools gets the tools.json the extension reads and a
+# link per tool (its NAME and lowercase name, as extensions differ). A tools
+# directory that isn't ours (a real WPILib install) is left alone.
+sync_home_tools() {
+  local tools=$2 dir=$1/tools name lower
+  shift 2
+  if [ -e "$dir" ] && [ ! -f "$dir/.wpilib-launcher" ]; then return 1; fi
+  if [ "$(cat "$dir/.wpilib-launcher" 2>/dev/null)" = "$tools" ]; then return 0; fi
+  mkdir -p "$dir"
+  find "$dir" -mindepth 1 -maxdepth 1 -type l -delete
+  for name in "$@"; do
+    lower=$(tr '[:upper:]' '[:lower:]' <<<"$name")
+    ln -sfn "$tools/bin/$lower" "$dir/$lower"
+    if [ "$name" != "$lower" ]; then ln -sfn "$tools/bin/$lower" "$dir/$name"; fi
+  done
+  printf '%s\n' "$@" | jq -R '{ name: . }' | jq -s . >"$dir/tools.json"
+  echo "$tools" >"$dir/.wpilib-launcher"
 }
 
 # environment_drv TABLE VERSION: the derivation of VERSION's environment.

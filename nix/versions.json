@@ -1,13 +1,694 @@
 {
-  "2026.0.0-alpha-1": { "jdk": 17, "sha256": "c69273496d1301587eafe00911118e803cd8363aa46b910abbbb17e5da63e7e8" },
-  "2026.1.1-beta-1": { "jdk": 17, "sha256": "258d3e8579f380a7e4d5b5ca5545bac99c21d357ad17eeaaf4f8e44af087e9e7" },
-  "2026.1.1": { "jdk": 17, "sha256": "fb0cdac052c2098f4be3de7b5d13894333a85110f0361550b90c2008204f1b16" },
-  "2026.2.1": { "jdk": 17, "sha256": "423f421d093c38366220b1846e105d065e702e901ff51b186bb6af613e27b3b6" },
-  "2027.0.0-alpha-1": { "jdk": 17, "sha256": "924680f0884c5346452e0d296e46b95d509f7bcf902569b1815effc078758a46" },
-  "2027.0.0-alpha-2": { "jdk": 17, "sha256": "79e786aace3e0070b9e6c37ea7132936b1d1ed4983cbfa043750589d1f44f1bb" },
-  "2027.0.0-alpha-5": { "jdk": 25, "sha256": "2bbd04eddda28f8caaf56376597a80b0ac7b90b4c42686cc44acc2b3aeab3e26" },
-  "2027.0.0-alpha-6": { "jdk": 25, "sha256": "bff04c574797a40da79e5da53244753a6ac9b8cb204b8d0c9e8f8f9e722a42ef" },
-  "2027.0.0-alpha-7": { "jdk": 25, "sha256": "c95cfb900808541113d8869d6fdb463f8bc4ee9aec01a73dfaeec28d596a6c87" },
-  "2027.0.0-alpha-8": { "jdk": 25, "sha256": "21f0f21418ffad867c763d6b3bf2ac299f9a4b7a8d41c18a9cafe324fdedeac4" },
-  "2027.1.1-beta-1": { "jdk": 25, "sha256": "af4ce0bb1f6999323390034d45d356bf10de3746a00194c81a922977b664da7a" }
+  "2026.0.0-alpha-1": {
+    "jdk": 17,
+    "vscode": {
+      "version": "2026.0.0-alpha-1",
+      "url": "https://github.com/wpilibsuite/vscode-wpilib/releases/download/v2026.0.0-alpha-1/vscode-wpilib-2026.0.0-alpha-1.vsix",
+      "sha256": "c69273496d1301587eafe00911118e803cd8363aa46b910abbbb17e5da63e7e8"
+    },
+    "tools": {
+      "Glass": {
+        "kind": "native",
+        "version": "2026.0.0-alpha-1",
+        "url": "https://frcmaven.wpi.edu/artifactory/release/edu/wpi/first/tools/Glass/2026.0.0-alpha-1/Glass-2026.0.0-alpha-1-linuxx86-64.zip",
+        "sha256": "cdbbe645733477cc906d1f5b4718e191f0e2ce538390b9760e1ca7210c33c0f0"
+      },
+      "OutlineViewer": {
+        "kind": "native",
+        "version": "2026.0.0-alpha-1",
+        "url": "https://frcmaven.wpi.edu/artifactory/release/edu/wpi/first/tools/OutlineViewer/2026.0.0-alpha-1/OutlineViewer-2026.0.0-alpha-1-linuxx86-64.zip",
+        "sha256": "12622b25671ec2996a84fc818d80fbcd6ae3899c1dea6997dda38674afee5644"
+      },
+      "roboRIOTeamNumberSetter": {
+        "kind": "native",
+        "version": "2026.0.0-alpha-1",
+        "url": "https://frcmaven.wpi.edu/artifactory/release/edu/wpi/first/tools/roboRIOTeamNumberSetter/2026.0.0-alpha-1/roboRIOTeamNumberSetter-2026.0.0-alpha-1-linuxx86-64.zip",
+        "sha256": "617adb28ccfcc88e8562ad71088cc0b227c57c0f670fa82c46f22ed12491882a"
+      },
+      "DataLogTool": {
+        "kind": "native",
+        "version": "2026.0.0-alpha-1",
+        "url": "https://frcmaven.wpi.edu/artifactory/release/edu/wpi/first/tools/DataLogTool/2026.0.0-alpha-1/DataLogTool-2026.0.0-alpha-1-linuxx86-64.zip",
+        "sha256": "1b9e33e2d7ba7442dd12b3db6634c3c1cd9ea507699172258746cf0430b2820f"
+      },
+      "SysId": {
+        "kind": "native",
+        "version": "2026.0.0-alpha-1",
+        "url": "https://frcmaven.wpi.edu/artifactory/release/edu/wpi/first/tools/SysId/2026.0.0-alpha-1/SysId-2026.0.0-alpha-1-linuxx86-64.zip",
+        "sha256": "4e3e810f11c98ce84f1e393e9fc2a52f35bba983bcd518a04dd1cbce3dc9b20f"
+      },
+      "wpical": {
+        "kind": "native",
+        "version": "2026.0.0-alpha-1",
+        "url": "https://frcmaven.wpi.edu/artifactory/release/edu/wpi/first/tools/wpical/2026.0.0-alpha-1/wpical-2026.0.0-alpha-1-linuxx86-64.zip",
+        "sha256": "ba80558f6546eeef0579eb724da30701cf3efdc1d0f754bb9879e38acdef5bec"
+      },
+      "Shuffleboard": {
+        "kind": "java",
+        "version": "2026.0.0-alpha-1",
+        "url": "https://frcmaven.wpi.edu/artifactory/release/edu/wpi/first/tools/Shuffleboard/2026.0.0-alpha-1/Shuffleboard-2026.0.0-alpha-1-linuxx64.jar",
+        "sha256": "d8408f07b19db39d7661f562b3853ca3f22952666f55e6b378c1890abae38ac2"
+      },
+      "RobotBuilder": {
+        "kind": "java",
+        "version": "2026.0.0-alpha-1",
+        "url": "https://frcmaven.wpi.edu/artifactory/release/edu/wpi/first/tools/RobotBuilder/2026.0.0-alpha-1/RobotBuilder-2026.0.0-alpha-1.jar",
+        "sha256": "fa090db22269b90a2c2ae28ca846d4766f6e65ec6caba84b3673627277db196f"
+      },
+      "PathWeaver": {
+        "kind": "java",
+        "version": "2026.0.0-alpha-1",
+        "url": "https://frcmaven.wpi.edu/artifactory/release/edu/wpi/first/tools/PathWeaver/2026.0.0-alpha-1/PathWeaver-2026.0.0-alpha-1-linuxx64.jar",
+        "sha256": "5d38922290fdd938b9088206547049aea7276e211f7494aad6d7a2be8edb6ef6"
+      },
+      "SmartDashboard": {
+        "kind": "java",
+        "version": "2026.0.0-alpha-1",
+        "url": "https://frcmaven.wpi.edu/artifactory/release/edu/wpi/first/tools/SmartDashboard/2026.0.0-alpha-1/SmartDashboard-2026.0.0-alpha-1-linuxx64.jar",
+        "sha256": "5c2d83ae74a7643c074232cfb718b6a80774570fe3dbec78b592958583d8872e"
+      },
+      "AdvantageScope": {
+        "kind": "advantagescope",
+        "version": "26.0.0-beta-1",
+        "url": "https://github.com/Mechanical-Advantage/AdvantageScope/releases/download/v26.0.0-beta-1/advantagescope-wpilib-linux-x64.zip",
+        "sha256": "9a9cdc6b281f06acc4105ff9ab5d16530a764aa8ddc03cec7e9c7748da6932df"
+      },
+      "Elastic": {
+        "kind": "elastic",
+        "version": "2026.0.0-beta-1",
+        "url": "https://github.com/Gold872/elastic_dashboard/releases/download/v2026.0.0-beta-1/Elastic-WPILib-Linux.zip",
+        "sha256": "f9cab541b36145c3377d3c3df683a8cf45304eebbec267f48e8b180337c0694f"
+      }
+    }
+  },
+  "2026.1.1-beta-1": {
+    "jdk": 17,
+    "vscode": {
+      "version": "2026.1.1-beta-1",
+      "url": "https://github.com/wpilibsuite/vscode-wpilib/releases/download/v2026.1.1-beta-1/vscode-wpilib-2026.1.1-beta-1.vsix",
+      "sha256": "258d3e8579f380a7e4d5b5ca5545bac99c21d357ad17eeaaf4f8e44af087e9e7"
+    },
+    "tools": {
+      "Glass": {
+        "kind": "native",
+        "version": "2026.1.1-beta-1",
+        "url": "https://frcmaven.wpi.edu/artifactory/release/edu/wpi/first/tools/Glass/2026.1.1-beta-1/Glass-2026.1.1-beta-1-linuxx86-64.zip",
+        "sha256": "4b29f8f9cbd69cfc1c753500e10dff7667cb04f75fe4faab6840007842a5f570"
+      },
+      "OutlineViewer": {
+        "kind": "native",
+        "version": "2026.1.1-beta-1",
+        "url": "https://frcmaven.wpi.edu/artifactory/release/edu/wpi/first/tools/OutlineViewer/2026.1.1-beta-1/OutlineViewer-2026.1.1-beta-1-linuxx86-64.zip",
+        "sha256": "20a8fb0aca02eb97ff1d8af3b7d218dcf417cd2e4c838c969626998a81e7eb65"
+      },
+      "roboRIOTeamNumberSetter": {
+        "kind": "native",
+        "version": "2026.1.1-beta-1",
+        "url": "https://frcmaven.wpi.edu/artifactory/release/edu/wpi/first/tools/roboRIOTeamNumberSetter/2026.1.1-beta-1/roboRIOTeamNumberSetter-2026.1.1-beta-1-linuxx86-64.zip",
+        "sha256": "ef3bd7fa0cda3fd638e2279ac7b5490e47143479880ed51043d04cf1cf179785"
+      },
+      "DataLogTool": {
+        "kind": "native",
+        "version": "2026.1.1-beta-1",
+        "url": "https://frcmaven.wpi.edu/artifactory/release/edu/wpi/first/tools/DataLogTool/2026.1.1-beta-1/DataLogTool-2026.1.1-beta-1-linuxx86-64.zip",
+        "sha256": "23c3d65f31b4c479d07c0d52df399a49aa1b51daf177c71d4fc7d1ffd86723b4"
+      },
+      "SysId": {
+        "kind": "native",
+        "version": "2026.1.1-beta-1",
+        "url": "https://frcmaven.wpi.edu/artifactory/release/edu/wpi/first/tools/SysId/2026.1.1-beta-1/SysId-2026.1.1-beta-1-linuxx86-64.zip",
+        "sha256": "480e38bc3b8ea833ab595ebc25a5153893b9af0a0b3db9cd474aa43a8f6b2a81"
+      },
+      "wpical": {
+        "kind": "native",
+        "version": "2026.1.1-beta-1",
+        "url": "https://frcmaven.wpi.edu/artifactory/release/edu/wpi/first/tools/wpical/2026.1.1-beta-1/wpical-2026.1.1-beta-1-linuxx86-64.zip",
+        "sha256": "0eb536e75a0396934b1877251015d56627696d7ba300d09b165374fbaae1374b"
+      },
+      "Shuffleboard": {
+        "kind": "java",
+        "version": "2026.1.1-beta-1",
+        "url": "https://frcmaven.wpi.edu/artifactory/release/edu/wpi/first/tools/Shuffleboard/2026.1.1-beta-1/Shuffleboard-2026.1.1-beta-1-linuxx64.jar",
+        "sha256": "1792285b573fa59a4e2a9d85d8b5b8790d64d3034b6852535271f0e19e38a0c6"
+      },
+      "RobotBuilder": {
+        "kind": "java",
+        "version": "2026.1.1-beta-1",
+        "url": "https://frcmaven.wpi.edu/artifactory/release/edu/wpi/first/tools/RobotBuilder/2026.1.1-beta-1/RobotBuilder-2026.1.1-beta-1.jar",
+        "sha256": "a8cfb4ab4d9114aab1d429c83fb4060f61128006124bd58bd6d9337afd3edda6"
+      },
+      "PathWeaver": {
+        "kind": "java",
+        "version": "2026.1.1-beta-1",
+        "url": "https://frcmaven.wpi.edu/artifactory/release/edu/wpi/first/tools/PathWeaver/2026.1.1-beta-1/PathWeaver-2026.1.1-beta-1-linuxx64.jar",
+        "sha256": "483a25b60a465a42a2d820e8cd42bb915697e5a29d174d10dd78cbfc1a92ad42"
+      },
+      "SmartDashboard": {
+        "kind": "java",
+        "version": "2026.1.1-beta-1",
+        "url": "https://frcmaven.wpi.edu/artifactory/release/edu/wpi/first/tools/SmartDashboard/2026.1.1-beta-1/SmartDashboard-2026.1.1-beta-1-linuxx64.jar",
+        "sha256": "ce5940e0f95017912ec2bc9cea8d1e9e159794cff853d1f9422f1fb2fec458a8"
+      },
+      "AdvantageScope": {
+        "kind": "advantagescope",
+        "version": "26.0.0-beta-1",
+        "url": "https://github.com/Mechanical-Advantage/AdvantageScope/releases/download/v26.0.0-beta-1/advantagescope-wpilib-linux-x64.zip",
+        "sha256": "9a9cdc6b281f06acc4105ff9ab5d16530a764aa8ddc03cec7e9c7748da6932df"
+      },
+      "Elastic": {
+        "kind": "elastic",
+        "version": "2026.0.0-beta-1",
+        "url": "https://github.com/Gold872/elastic_dashboard/releases/download/v2026.0.0-beta-1/Elastic-WPILib-Linux.zip",
+        "sha256": "f9cab541b36145c3377d3c3df683a8cf45304eebbec267f48e8b180337c0694f"
+      }
+    }
+  },
+  "2026.1.1": {
+    "jdk": 17,
+    "vscode": {
+      "version": "2026.1.1",
+      "url": "https://github.com/wpilibsuite/vscode-wpilib/releases/download/v2026.1.1/vscode-wpilib-2026.1.1.vsix",
+      "sha256": "fb0cdac052c2098f4be3de7b5d13894333a85110f0361550b90c2008204f1b16"
+    },
+    "tools": {
+      "Glass": {
+        "kind": "native",
+        "version": "2026.1.1",
+        "url": "https://frcmaven.wpi.edu/artifactory/release/edu/wpi/first/tools/Glass/2026.1.1/Glass-2026.1.1-linuxx86-64.zip",
+        "sha256": "edb543410365e91edc2b56e93be705a10dcf2706a3e4f67d1b6110d28bb0d809"
+      },
+      "OutlineViewer": {
+        "kind": "native",
+        "version": "2026.1.1",
+        "url": "https://frcmaven.wpi.edu/artifactory/release/edu/wpi/first/tools/OutlineViewer/2026.1.1/OutlineViewer-2026.1.1-linuxx86-64.zip",
+        "sha256": "0de877962e86489f75f65d223c05e1dbd0770fb6f081c43328e92097b8469d6a"
+      },
+      "roboRIOTeamNumberSetter": {
+        "kind": "native",
+        "version": "2026.1.1",
+        "url": "https://frcmaven.wpi.edu/artifactory/release/edu/wpi/first/tools/roboRIOTeamNumberSetter/2026.1.1/roboRIOTeamNumberSetter-2026.1.1-linuxx86-64.zip",
+        "sha256": "6ac38688f46e044b8d11848498f180bb4f83c5f5e481109fc3fb1ad1c8491795"
+      },
+      "DataLogTool": {
+        "kind": "native",
+        "version": "2026.1.1",
+        "url": "https://frcmaven.wpi.edu/artifactory/release/edu/wpi/first/tools/DataLogTool/2026.1.1/DataLogTool-2026.1.1-linuxx86-64.zip",
+        "sha256": "072e5c819a9957611492026899109b427190ed9b411e09556049f6daf79c63d6"
+      },
+      "SysId": {
+        "kind": "native",
+        "version": "2026.1.1",
+        "url": "https://frcmaven.wpi.edu/artifactory/release/edu/wpi/first/tools/SysId/2026.1.1/SysId-2026.1.1-linuxx86-64.zip",
+        "sha256": "755b19e65683457b66c4a484fa0c69098c25ff8c3482364edea4227329ee7db3"
+      },
+      "wpical": {
+        "kind": "native",
+        "version": "2026.1.1",
+        "url": "https://frcmaven.wpi.edu/artifactory/release/edu/wpi/first/tools/wpical/2026.1.1/wpical-2026.1.1-linuxx86-64.zip",
+        "sha256": "311500ec87ad2e13d278842002d4a97593dcfdf9b21f23e66924bc93b5c1f8ad"
+      },
+      "Shuffleboard": {
+        "kind": "java",
+        "version": "2026.1.1",
+        "url": "https://frcmaven.wpi.edu/artifactory/release/edu/wpi/first/tools/Shuffleboard/2026.1.1/Shuffleboard-2026.1.1-linuxx64.jar",
+        "sha256": "194f1caded4008fa9412f0e7cfecd8724866bdd5ecb5859aec3f53802f92c79f"
+      },
+      "RobotBuilder": {
+        "kind": "java",
+        "version": "2026.1.1",
+        "url": "https://frcmaven.wpi.edu/artifactory/release/edu/wpi/first/tools/RobotBuilder/2026.1.1/RobotBuilder-2026.1.1.jar",
+        "sha256": "001cc95412138bb02e7dc7b1dbd0a2e9df715ffa0bd834383ee6f84f5535a015"
+      },
+      "PathWeaver": {
+        "kind": "java",
+        "version": "2026.1.1",
+        "url": "https://frcmaven.wpi.edu/artifactory/release/edu/wpi/first/tools/PathWeaver/2026.1.1/PathWeaver-2026.1.1-linuxx64.jar",
+        "sha256": "ae47e91d168dd2584b880582499edbbff2ee51faa6e57cdf6eb8065b4ea8216a"
+      },
+      "SmartDashboard": {
+        "kind": "java",
+        "version": "2026.1.1",
+        "url": "https://frcmaven.wpi.edu/artifactory/release/edu/wpi/first/tools/SmartDashboard/2026.1.1/SmartDashboard-2026.1.1-linuxx64.jar",
+        "sha256": "344e01748dd5cae1017836e726e7b66120261cfc920a23d15884639928f711ec"
+      },
+      "AdvantageScope": {
+        "kind": "advantagescope",
+        "version": "26.0.0",
+        "url": "https://github.com/Mechanical-Advantage/AdvantageScope/releases/download/v26.0.0/advantagescope-wpilib-linux-x64.zip",
+        "sha256": "6fcf7ad69ae560019b07a98bfae9132fd7ce17e12abb00563367eb55ea9a5459"
+      },
+      "Elastic": {
+        "kind": "elastic",
+        "version": "2026.0.0",
+        "url": "https://github.com/Gold872/elastic_dashboard/releases/download/v2026.0.0/Elastic-WPILib-Linux.zip",
+        "sha256": "c4f6b84048e8eb1866f1bbb941b26f20c7838ae312d4bbbfbbfab08f002c9fea"
+      }
+    }
+  },
+  "2026.2.1": {
+    "jdk": 17,
+    "vscode": {
+      "version": "2026.2.1",
+      "url": "https://github.com/wpilibsuite/vscode-wpilib/releases/download/v2026.2.1/vscode-wpilib-2026.2.1.vsix",
+      "sha256": "423f421d093c38366220b1846e105d065e702e901ff51b186bb6af613e27b3b6"
+    },
+    "tools": {
+      "Glass": {
+        "kind": "native",
+        "version": "2026.2.1",
+        "url": "https://frcmaven.wpi.edu/artifactory/release/edu/wpi/first/tools/Glass/2026.2.1/Glass-2026.2.1-linuxx86-64.zip",
+        "sha256": "182e4778de2a7509cfbd7121c97cbbd233649db1e4a0edc493cfa3d97867e84d"
+      },
+      "OutlineViewer": {
+        "kind": "native",
+        "version": "2026.2.1",
+        "url": "https://frcmaven.wpi.edu/artifactory/release/edu/wpi/first/tools/OutlineViewer/2026.2.1/OutlineViewer-2026.2.1-linuxx86-64.zip",
+        "sha256": "f5581e414bdb9f721a5968ac15329bece226e8edf9377f6d35ba444b7ba1ff13"
+      },
+      "roboRIOTeamNumberSetter": {
+        "kind": "native",
+        "version": "2026.2.1",
+        "url": "https://frcmaven.wpi.edu/artifactory/release/edu/wpi/first/tools/roboRIOTeamNumberSetter/2026.2.1/roboRIOTeamNumberSetter-2026.2.1-linuxx86-64.zip",
+        "sha256": "bee7c546779b822422d91945a69c6148fcec68767ec6262c9ef3940f314cedfb"
+      },
+      "DataLogTool": {
+        "kind": "native",
+        "version": "2026.2.1",
+        "url": "https://frcmaven.wpi.edu/artifactory/release/edu/wpi/first/tools/DataLogTool/2026.2.1/DataLogTool-2026.2.1-linuxx86-64.zip",
+        "sha256": "4c03d178efaeb4dc6aa0c8b5e2acdc29eb7a006ee70078e5bc71b7abf2d28c8a"
+      },
+      "SysId": {
+        "kind": "native",
+        "version": "2026.2.1",
+        "url": "https://frcmaven.wpi.edu/artifactory/release/edu/wpi/first/tools/SysId/2026.2.1/SysId-2026.2.1-linuxx86-64.zip",
+        "sha256": "83583c88651a089744a7530e77a911d030f0135f12f2195c6cecb5685112511f"
+      },
+      "wpical": {
+        "kind": "native",
+        "version": "2026.2.1",
+        "url": "https://frcmaven.wpi.edu/artifactory/release/edu/wpi/first/tools/wpical/2026.2.1/wpical-2026.2.1-linuxx86-64.zip",
+        "sha256": "3db9f10d430b6d23348fed56c831d210663ad865f0c9397b355ca0c255b20852"
+      },
+      "Shuffleboard": {
+        "kind": "java",
+        "version": "2026.2.1",
+        "url": "https://frcmaven.wpi.edu/artifactory/release/edu/wpi/first/tools/Shuffleboard/2026.2.1/Shuffleboard-2026.2.1-linuxx64.jar",
+        "sha256": "fc5c34d90700953cac016f4599f05762c9b758c9fc8549cf290cfd4e6a82f26c"
+      },
+      "RobotBuilder": {
+        "kind": "java",
+        "version": "2026.2.1",
+        "url": "https://frcmaven.wpi.edu/artifactory/release/edu/wpi/first/tools/RobotBuilder/2026.2.1/RobotBuilder-2026.2.1.jar",
+        "sha256": "f94594a76ccf248be314531f1e46965fd6bc824cece09be60f5561559a0a603f"
+      },
+      "PathWeaver": {
+        "kind": "java",
+        "version": "2026.2.1",
+        "url": "https://frcmaven.wpi.edu/artifactory/release/edu/wpi/first/tools/PathWeaver/2026.2.1/PathWeaver-2026.2.1-linuxx64.jar",
+        "sha256": "691a0d03b7dc945ebde9689586f31ff0d1816e74b31a1790964e15ededeff35d"
+      },
+      "SmartDashboard": {
+        "kind": "java",
+        "version": "2026.2.1",
+        "url": "https://frcmaven.wpi.edu/artifactory/release/edu/wpi/first/tools/SmartDashboard/2026.2.1/SmartDashboard-2026.2.1-linuxx64.jar",
+        "sha256": "e3bffb202c23e0b8e774324aa41d91b8347f5d5b4e333a982e31b568b8b52e63"
+      },
+      "AdvantageScope": {
+        "kind": "advantagescope",
+        "version": "26.0.0",
+        "url": "https://github.com/Mechanical-Advantage/AdvantageScope/releases/download/v26.0.0/advantagescope-wpilib-linux-x64.zip",
+        "sha256": "6fcf7ad69ae560019b07a98bfae9132fd7ce17e12abb00563367eb55ea9a5459"
+      },
+      "Elastic": {
+        "kind": "elastic",
+        "version": "2026.1.1",
+        "url": "https://github.com/Gold872/elastic_dashboard/releases/download/v2026.1.1/Elastic-WPILib-Linux.zip",
+        "sha256": "143c64f54a2533f6559486dfcaf1e084dc0f45b25a0b667252577c788b1a140a"
+      }
+    }
+  },
+  "2027.0.0-alpha-1": {
+    "jdk": 17,
+    "vscode": {
+      "version": "2027.0.0-alpha-1",
+      "url": "https://github.com/wpilibsuite/vscode-wpilib/releases/download/v2027.0.0-alpha-1/vscode-wpilib-2027.0.0-alpha-1.vsix",
+      "sha256": "924680f0884c5346452e0d296e46b95d509f7bcf902569b1815effc078758a46"
+    },
+    "tools": {
+      "Glass": {
+        "kind": "native",
+        "version": "2027.0.0-alpha-1",
+        "url": "https://frcmaven.wpi.edu/artifactory/release-2027/edu/wpi/first/tools/Glass/2027.0.0-alpha-1/Glass-2027.0.0-alpha-1-linuxx86-64.zip",
+        "sha256": "ce2259e2e87529b379f6cb24f6a82a544a55de1801d1ab162144c4c0b3dbbcc6"
+      },
+      "OutlineViewer": {
+        "kind": "native",
+        "version": "2027.0.0-alpha-1",
+        "url": "https://frcmaven.wpi.edu/artifactory/release-2027/edu/wpi/first/tools/OutlineViewer/2027.0.0-alpha-1/OutlineViewer-2027.0.0-alpha-1-linuxx86-64.zip",
+        "sha256": "cd887495000165951aa125f2ee09e6994c7e6bff83801addfb0db2e4c067f95e"
+      },
+      "DataLogTool": {
+        "kind": "native",
+        "version": "2027.0.0-alpha-1",
+        "url": "https://frcmaven.wpi.edu/artifactory/release-2027/edu/wpi/first/tools/DataLogTool/2027.0.0-alpha-1/DataLogTool-2027.0.0-alpha-1-linuxx86-64.zip",
+        "sha256": "9524d9f3b2059aa1be0586192b0b0351778011bfaff9cd968073503a36de56fd"
+      },
+      "SysId": {
+        "kind": "native",
+        "version": "2027.0.0-alpha-1",
+        "url": "https://frcmaven.wpi.edu/artifactory/release-2027/edu/wpi/first/tools/SysId/2027.0.0-alpha-1/SysId-2027.0.0-alpha-1-linuxx86-64.zip",
+        "sha256": "49af2a2d19908ab0289c669f4160b614238ee3d33613daf183a35ddf105aac0a"
+      },
+      "wpical": {
+        "kind": "native",
+        "version": "2027.0.0-alpha-1",
+        "url": "https://frcmaven.wpi.edu/artifactory/release-2027/edu/wpi/first/tools/wpical/2027.0.0-alpha-1/wpical-2027.0.0-alpha-1-linuxx86-64.zip",
+        "sha256": "77b89c37b4046bb8e61c13bcb0f2d127635a918d2b7b105bcd90990d584df845"
+      },
+      "AdvantageScope": {
+        "kind": "advantagescope",
+        "version": "4.1.5",
+        "url": "https://github.com/Mechanical-Advantage/AdvantageScope/releases/download/v4.1.5/advantagescope-wpilib-linux-x64.zip",
+        "sha256": "0daa0487b8f5edba78986ba3bd74b0c7fb7b4e16c83615c957c4ae821c5ce9c0"
+      },
+      "Elastic": {
+        "kind": "elastic",
+        "version": "2025.2.0",
+        "url": "https://github.com/Gold872/elastic_dashboard/releases/download/v2025.2.0/Elastic-WPILib-Linux.zip",
+        "sha256": "412ce847b51601a7bbe6c22bf5c334b6e8b75eec9b75065c40c95969acd24019"
+      }
+    }
+  },
+  "2027.0.0-alpha-2": {
+    "jdk": 17,
+    "vscode": {
+      "version": "2027.0.0-alpha-2",
+      "url": "https://github.com/wpilibsuite/vscode-wpilib/releases/download/v2027.0.0-alpha-2/vscode-wpilib-2027.0.0-alpha-2.vsix",
+      "sha256": "79e786aace3e0070b9e6c37ea7132936b1d1ed4983cbfa043750589d1f44f1bb"
+    },
+    "tools": {
+      "Glass": {
+        "kind": "native",
+        "version": "2027.0.0-alpha-2",
+        "url": "https://frcmaven.wpi.edu/artifactory/release-2027/edu/wpi/first/tools/Glass/2027.0.0-alpha-2/Glass-2027.0.0-alpha-2-linuxx86-64.zip",
+        "sha256": "f4193687a6565bff698fe8323ff9e7101e82706390b7717fafda7265325f54e9"
+      },
+      "OutlineViewer": {
+        "kind": "native",
+        "version": "2027.0.0-alpha-2",
+        "url": "https://frcmaven.wpi.edu/artifactory/release-2027/edu/wpi/first/tools/OutlineViewer/2027.0.0-alpha-2/OutlineViewer-2027.0.0-alpha-2-linuxx86-64.zip",
+        "sha256": "9129fe4b3ac592550c176fce6f7cabf6f349b7d81db9cac109682d73ff7e94e3"
+      },
+      "DataLogTool": {
+        "kind": "native",
+        "version": "2027.0.0-alpha-2",
+        "url": "https://frcmaven.wpi.edu/artifactory/release-2027/edu/wpi/first/tools/DataLogTool/2027.0.0-alpha-2/DataLogTool-2027.0.0-alpha-2-linuxx86-64.zip",
+        "sha256": "f2c3e10082318cbd629181253dae030c2789d6d65713fb747389a57db55e7c1b"
+      },
+      "SysId": {
+        "kind": "native",
+        "version": "2027.0.0-alpha-2",
+        "url": "https://frcmaven.wpi.edu/artifactory/release-2027/edu/wpi/first/tools/SysId/2027.0.0-alpha-2/SysId-2027.0.0-alpha-2-linuxx86-64.zip",
+        "sha256": "b0df97d01ba3a85d61704dcfb1af014e30d563b05606c90bf1f53e1a7ec317ac"
+      },
+      "wpical": {
+        "kind": "native",
+        "version": "2027.0.0-alpha-2",
+        "url": "https://frcmaven.wpi.edu/artifactory/release-2027/edu/wpi/first/tools/wpical/2027.0.0-alpha-2/wpical-2027.0.0-alpha-2-linuxx86-64.zip",
+        "sha256": "83f09ccdbc31d9708e54a0b00269b1675f16c9e25f7abaccc8aec028cc61913b"
+      },
+      "AdvantageScope": {
+        "kind": "advantagescope",
+        "version": "27.0.0-alpha-3",
+        "url": "https://github.com/Mechanical-Advantage/AdvantageScope/releases/download/v27.0.0-alpha-3/advantagescope-wpilib-linux-x64.zip",
+        "sha256": "653c3f80fba437e9b4759abef7e954bc388c1ba1e7dcbeae7127f7956f7be078"
+      },
+      "Elastic": {
+        "kind": "elastic",
+        "version": "2027.0.0-alpha3",
+        "url": "https://github.com/Gold872/elastic_dashboard/releases/download/v2027.0.0-alpha3/Elastic-WPILib-Linux.zip",
+        "sha256": "0f983ce1ed19b9e5a76f6c6ab94fe05077dc4fcecf4a356bab8c9023e5ce8823"
+      }
+    }
+  },
+  "2027.0.0-alpha-5": {
+    "jdk": 25,
+    "vscode": {
+      "version": "2027.0.0-alpha-5",
+      "url": "https://github.com/wpilibsuite/vscode-wpilib/releases/download/v2027.0.0-alpha-5/vscode-wpilib-2027.0.0-alpha-5.vsix",
+      "sha256": "2bbd04eddda28f8caaf56376597a80b0ac7b90b4c42686cc44acc2b3aeab3e26"
+    },
+    "tools": {
+      "Glass": {
+        "kind": "native",
+        "version": "2027.0.0-alpha-5",
+        "url": "https://frcmaven.wpi.edu/artifactory/release-2027/org/wpilib/tools/Glass/2027.0.0-alpha-5/Glass-2027.0.0-alpha-5-linuxx86-64.zip",
+        "sha256": "10c5545408251dfeb4a9359a36db7b4d82ececb12e7850ff8a238b3438b60840"
+      },
+      "OutlineViewer": {
+        "kind": "native",
+        "version": "2027.0.0-alpha-5",
+        "url": "https://frcmaven.wpi.edu/artifactory/release-2027/org/wpilib/tools/OutlineViewer/2027.0.0-alpha-5/OutlineViewer-2027.0.0-alpha-5-linuxx86-64.zip",
+        "sha256": "f46e0469f9b2c80087c035c210ca31ad6b80be0651dad5e873d866a79e89a4cd"
+      },
+      "DataLogTool": {
+        "kind": "native",
+        "version": "2027.0.0-alpha-5",
+        "url": "https://frcmaven.wpi.edu/artifactory/release-2027/org/wpilib/tools/DataLogTool/2027.0.0-alpha-5/DataLogTool-2027.0.0-alpha-5-linuxx86-64.zip",
+        "sha256": "9651337635378e8820e18dcb4677db9956e319d84c1eaa96fe79831070777568"
+      },
+      "SysId": {
+        "kind": "native",
+        "version": "2027.0.0-alpha-5",
+        "url": "https://frcmaven.wpi.edu/artifactory/release-2027/org/wpilib/tools/SysId/2027.0.0-alpha-5/SysId-2027.0.0-alpha-5-linuxx86-64.zip",
+        "sha256": "db0513c1c9447fa1487b50b60ccc04208691d92c66e8cfcf63f2fc8e6bb30a66"
+      },
+      "wpical": {
+        "kind": "native",
+        "version": "2027.0.0-alpha-5",
+        "url": "https://frcmaven.wpi.edu/artifactory/release-2027/org/wpilib/tools/wpical/2027.0.0-alpha-5/wpical-2027.0.0-alpha-5-linuxx86-64.zip",
+        "sha256": "e4008d6d69937df010e17c8c2ce12c6c50e61d30f6927918a204c11b7bcbcb72"
+      },
+      "AdvantageScope": {
+        "kind": "advantagescope",
+        "version": "27.0.0-alpha-4",
+        "url": "https://github.com/Mechanical-Advantage/AdvantageScope/releases/download/v27.0.0-alpha-4/advantagescope-wpilib-linux-x64.zip",
+        "sha256": "9c62eb6ddc7776d92a21f2383fc07c1f400b30aa66769c6b39466ad996bded14"
+      },
+      "Elastic": {
+        "kind": "elastic",
+        "version": "2027.0.0-alpha7",
+        "url": "https://github.com/Gold872/elastic_dashboard/releases/download/v2027.0.0-alpha7/Elastic-WPILib-Linux.zip",
+        "sha256": "bc443f19abadd63e799a5dccc7dab4e0739bd25eae88287a4c7ed1c31978f920"
+      }
+    }
+  },
+  "2027.0.0-alpha-6": {
+    "jdk": 25,
+    "vscode": {
+      "version": "2027.0.0-alpha-6",
+      "url": "https://github.com/wpilibsuite/vscode-wpilib/releases/download/v2027.0.0-alpha-6/vscode-wpilib-2027.0.0-alpha-6.vsix",
+      "sha256": "bff04c574797a40da79e5da53244753a6ac9b8cb204b8d0c9e8f8f9e722a42ef"
+    },
+    "tools": {
+      "Glass": {
+        "kind": "native",
+        "version": "2027.0.0-alpha-6",
+        "url": "https://frcmaven.wpi.edu/artifactory/release-2027/org/wpilib/tools/Glass/2027.0.0-alpha-6/Glass-2027.0.0-alpha-6-linuxx86-64.zip",
+        "sha256": "3d479ab9f9df621813304cdd0f92e81238c115a7660b00517b9114a1911a2a5c"
+      },
+      "OutlineViewer": {
+        "kind": "native",
+        "version": "2027.0.0-alpha-6",
+        "url": "https://frcmaven.wpi.edu/artifactory/release-2027/org/wpilib/tools/OutlineViewer/2027.0.0-alpha-6/OutlineViewer-2027.0.0-alpha-6-linuxx86-64.zip",
+        "sha256": "cba4c812be0afd90ff9ae935d14214ba24a3d979f0f0cf228547ab69fe9d4b5b"
+      },
+      "DataLogTool": {
+        "kind": "native",
+        "version": "2027.0.0-alpha-6",
+        "url": "https://frcmaven.wpi.edu/artifactory/release-2027/org/wpilib/tools/DataLogTool/2027.0.0-alpha-6/DataLogTool-2027.0.0-alpha-6-linuxx86-64.zip",
+        "sha256": "d04ff948be6898cf650a4aacc8deedea9b7d769ad9f7a719f0f56acb7a4adb42"
+      },
+      "SysId": {
+        "kind": "native",
+        "version": "2027.0.0-alpha-6",
+        "url": "https://frcmaven.wpi.edu/artifactory/release-2027/org/wpilib/tools/SysId/2027.0.0-alpha-6/SysId-2027.0.0-alpha-6-linuxx86-64.zip",
+        "sha256": "b887cf8a3674ea25fed314a78517dad9d8e6f05c23d4d79e63b18f51149e1692"
+      },
+      "wpical": {
+        "kind": "native",
+        "version": "2027.0.0-alpha-6",
+        "url": "https://frcmaven.wpi.edu/artifactory/release-2027/org/wpilib/tools/wpical/2027.0.0-alpha-6/wpical-2027.0.0-alpha-6-linuxx86-64.zip",
+        "sha256": "5eb5af1259c771a049d250aa28e9852cb00a6486b3f3c9780a589bad2355c4c2"
+      },
+      "AdvantageScope": {
+        "kind": "advantagescope",
+        "version": "27.0.0-alpha-4",
+        "url": "https://github.com/Mechanical-Advantage/AdvantageScope/releases/download/v27.0.0-alpha-4/advantagescope-wpilib-linux-x64.zip",
+        "sha256": "9c62eb6ddc7776d92a21f2383fc07c1f400b30aa66769c6b39466ad996bded14"
+      },
+      "Elastic": {
+        "kind": "elastic",
+        "version": "2027.0.0-alpha8",
+        "url": "https://github.com/Gold872/elastic_dashboard/releases/download/v2027.0.0-alpha8/Elastic-WPILib-Linux.zip",
+        "sha256": "fbd97930c52941337695993ccd1257fd184107386a22489d68888804e7258c38"
+      }
+    }
+  },
+  "2027.0.0-alpha-7": {
+    "jdk": 25,
+    "vscode": {
+      "version": "2027.0.0-alpha-7",
+      "url": "https://github.com/wpilibsuite/vscode-wpilib/releases/download/v2027.0.0-alpha-7/vscode-wpilib-2027.0.0-alpha-7.vsix",
+      "sha256": "c95cfb900808541113d8869d6fdb463f8bc4ee9aec01a73dfaeec28d596a6c87"
+    },
+    "tools": {
+      "Glass": {
+        "kind": "native",
+        "version": "2027.0.0-alpha-7",
+        "url": "https://frcmaven.wpi.edu/artifactory/release/org/wpilib/tools/Glass/2027.0.0-alpha-7/Glass-2027.0.0-alpha-7-linuxx86-64.zip",
+        "sha256": "e81bb2de9bd30716eb7caf0dd599b7ddf3c030bd2bb556ed582de644818d90c8"
+      },
+      "OutlineViewer": {
+        "kind": "native",
+        "version": "2027.0.0-alpha-7",
+        "url": "https://frcmaven.wpi.edu/artifactory/release/org/wpilib/tools/OutlineViewer/2027.0.0-alpha-7/OutlineViewer-2027.0.0-alpha-7-linuxx86-64.zip",
+        "sha256": "858f0265532e44a934cb3aaf563becc848c8fe02a287638c8276d2653a9012bf"
+      },
+      "DataLogTool": {
+        "kind": "native",
+        "version": "2027.0.0-alpha-7",
+        "url": "https://frcmaven.wpi.edu/artifactory/release/org/wpilib/tools/DataLogTool/2027.0.0-alpha-7/DataLogTool-2027.0.0-alpha-7-linuxx86-64.zip",
+        "sha256": "110085be228c9b7c93f8bdf5a30537a0c33e30f5caedeaa9c6ad0f03fa2b8401"
+      },
+      "SysId": {
+        "kind": "native",
+        "version": "2027.0.0-alpha-7",
+        "url": "https://frcmaven.wpi.edu/artifactory/release/org/wpilib/tools/SysId/2027.0.0-alpha-7/SysId-2027.0.0-alpha-7-linuxx86-64.zip",
+        "sha256": "92b8795b75b5338b2af80bd29300b209bf0177605a931309ae699e0ebc9834eb"
+      },
+      "wpical": {
+        "kind": "native",
+        "version": "2027.0.0-alpha-7",
+        "url": "https://frcmaven.wpi.edu/artifactory/release/org/wpilib/tools/wpical/2027.0.0-alpha-7/wpical-2027.0.0-alpha-7-linuxx86-64.zip",
+        "sha256": "5bcd1690feed088a8c8125fcfb285ac37b1d27251f87f0898bd756417a92683e"
+      },
+      "AdvantageScope": {
+        "kind": "advantagescope",
+        "version": "27.0.0-alpha-6",
+        "url": "https://github.com/Mechanical-Advantage/AdvantageScope/releases/download/v27.0.0-alpha-6/advantagescope-wpilib-linux-x64.zip",
+        "sha256": "e61ff37cef6fd5cfa51282696b753a3289e640d5e21f44f4dd6f9addc9f8a6cf"
+      },
+      "Elastic": {
+        "kind": "elastic",
+        "version": "2027.0.0-alpha9",
+        "url": "https://github.com/Gold872/elastic_dashboard/releases/download/v2027.0.0-alpha9/Elastic-WPILib-Linux.zip",
+        "sha256": "a538b9963b74a64cf613abb49957dca25578f33fd421cd383e321ff8b6bda764"
+      }
+    }
+  },
+  "2027.0.0-alpha-8": {
+    "jdk": 25,
+    "vscode": {
+      "version": "2027.0.0-alpha-8",
+      "url": "https://github.com/wpilibsuite/vscode-wpilib/releases/download/v2027.0.0-alpha-8/vscode-wpilib-2027.0.0-alpha-8.vsix",
+      "sha256": "21f0f21418ffad867c763d6b3bf2ac299f9a4b7a8d41c18a9cafe324fdedeac4"
+    },
+    "tools": {
+      "Glass": {
+        "kind": "native",
+        "version": "2027.0.0-alpha-8",
+        "url": "https://frcmaven.wpi.edu/artifactory/release/org/wpilib/tools/Glass/2027.0.0-alpha-8/Glass-2027.0.0-alpha-8-linuxx86-64.zip",
+        "sha256": "0a4951a7e2d855bf2cd36b12cdab301d60125d9fb9334bf36f008ac77da8dc09"
+      },
+      "OutlineViewer": {
+        "kind": "native",
+        "version": "2027.0.0-alpha-8",
+        "url": "https://frcmaven.wpi.edu/artifactory/release/org/wpilib/tools/OutlineViewer/2027.0.0-alpha-8/OutlineViewer-2027.0.0-alpha-8-linuxx86-64.zip",
+        "sha256": "109fbc313a73d8a74ec8295dc760ebb241452b89bd8db772f3c83b5eeed47993"
+      },
+      "DataLogTool": {
+        "kind": "native",
+        "version": "2027.0.0-alpha-8",
+        "url": "https://frcmaven.wpi.edu/artifactory/release/org/wpilib/tools/DataLogTool/2027.0.0-alpha-8/DataLogTool-2027.0.0-alpha-8-linuxx86-64.zip",
+        "sha256": "c7add8f64e4846b69b4df7e30e583a21e6622d50cc3bef66d9cf4d31a944b2c6"
+      },
+      "SysId": {
+        "kind": "native",
+        "version": "2027.0.0-alpha-8",
+        "url": "https://frcmaven.wpi.edu/artifactory/release/org/wpilib/tools/SysId/2027.0.0-alpha-8/SysId-2027.0.0-alpha-8-linuxx86-64.zip",
+        "sha256": "52b9bfa12e50b149d9137e401f3d993ccc3ed9ec2768ff34d36b1908ec144616"
+      },
+      "wpical": {
+        "kind": "native",
+        "version": "2027.0.0-alpha-8",
+        "url": "https://frcmaven.wpi.edu/artifactory/release/org/wpilib/tools/wpical/2027.0.0-alpha-8/wpical-2027.0.0-alpha-8-linuxx86-64.zip",
+        "sha256": "0d36a4bc3e196885c5d189b3aa7206a8fae94f292d521c07a06eedeec384bcad"
+      },
+      "AdvantageScope": {
+        "kind": "advantagescope",
+        "version": "27.0.0-alpha-6",
+        "url": "https://github.com/Mechanical-Advantage/AdvantageScope/releases/download/v27.0.0-alpha-6/advantagescope-wpilib-linux-x64.zip",
+        "sha256": "e61ff37cef6fd5cfa51282696b753a3289e640d5e21f44f4dd6f9addc9f8a6cf"
+      },
+      "Elastic": {
+        "kind": "elastic",
+        "version": "2027.0.0-alpha10",
+        "url": "https://github.com/Gold872/elastic_dashboard/releases/download/v2027.0.0-alpha10/Elastic-WPILib-Linux.zip",
+        "sha256": "b21083bb643aed8352409ea989392610e9c8158dba76f7c00383c6947b8bda79"
+      }
+    }
+  },
+  "2027.1-1.0-beta": {
+    "jdk": 25,
+    "vscode": {
+      "version": "2027.1.1-beta-1",
+      "url": "https://github.com/wpilibsuite/vscode-wpilib/releases/download/v2027.1.1-beta-1/vscode-wpilib-2027.1.1-beta-1.vsix",
+      "sha256": "af4ce0bb1f6999323390034d45d356bf10de3746a00194c81a922977b664da7a"
+    },
+    "tools": {
+      "Glass": {
+        "kind": "native",
+        "version": "2027.1-1.0-beta",
+        "url": "https://frcmaven.wpi.edu/artifactory/release/org/wpilib/tools/Glass/2027.1-1.0-beta/Glass-2027.1-1.0-beta-linuxx86-64.zip",
+        "sha256": "55be89ec66d686cafddb8b7469ef6e2957dbbb69949e7332805dad0a1ad12e54"
+      },
+      "OutlineViewer": {
+        "kind": "native",
+        "version": "2027.1-1.0-beta",
+        "url": "https://frcmaven.wpi.edu/artifactory/release/org/wpilib/tools/OutlineViewer/2027.1-1.0-beta/OutlineViewer-2027.1-1.0-beta-linuxx86-64.zip",
+        "sha256": "98f5d72d781434a4b5af9110ea213c82b2458c2961ea76322463228eb2cb3356"
+      },
+      "DataLogTool": {
+        "kind": "native",
+        "version": "2027.1-1.0-beta",
+        "url": "https://frcmaven.wpi.edu/artifactory/release/org/wpilib/tools/DataLogTool/2027.1-1.0-beta/DataLogTool-2027.1-1.0-beta-linuxx86-64.zip",
+        "sha256": "ba9752236845e4927aebe173936f173790490bdf57483a0556a826062d3b9270"
+      },
+      "SysId": {
+        "kind": "native",
+        "version": "2027.1-1.0-beta",
+        "url": "https://frcmaven.wpi.edu/artifactory/release/org/wpilib/tools/SysId/2027.1-1.0-beta/SysId-2027.1-1.0-beta-linuxx86-64.zip",
+        "sha256": "5aa1769426ea9017e5b1e1be1b30a54abf43e138023d049411dff7731c87d9bb"
+      },
+      "wpical": {
+        "kind": "native",
+        "version": "2027.1-1.0-beta",
+        "url": "https://frcmaven.wpi.edu/artifactory/release/org/wpilib/tools/wpical/2027.1-1.0-beta/wpical-2027.1-1.0-beta-linuxx86-64.zip",
+        "sha256": "c5d14f9350055e9f844c3fa96eeece6c5561cea07a28dda47e9b79e7d4754fb4"
+      },
+      "AdvantageScope": {
+        "kind": "advantagescope",
+        "version": "27.0.0-beta-1",
+        "url": "https://github.com/Mechanical-Advantage/AdvantageScope/releases/download/v27.0.0-beta-1/advantagescope-wpilib-linux-x64.zip",
+        "sha256": "34852949d9cf5fe062068f2f53a944b1594ab749a2a0a7b41bc62248b57ff08b"
+      },
+      "Elastic": {
+        "kind": "elastic",
+        "version": "2027.0.0-beta1",
+        "url": "https://github.com/Gold872/elastic_dashboard/releases/download/v2027.0.0-beta1/Elastic-WPILib-Linux.zip",
+        "sha256": "3a48b3e5f6fef4928d8ac09e148e12ca2eadb33ee730d9584d972fbc8f34bbc9"
+      }
+    }
+  }
 }

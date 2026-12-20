@@ -25,7 +25,8 @@ pkgs.writeShellApplication {
     WPILIB_ENVIRONMENTS=${environmentTable}
     WPILIB_SEARCH_ROOT="''${WPILIB_SEARCH_ROOT:-${searchRoot}}"
   '' + builtins.readFile ../scripts/wpilib.sh;
-  passthru = { inherit environments; };
+  # tools: every version's, as nix/tools.nix makes them.
+  passthru = { inherit environments; tools = lib.mapAttrs (_: env: env.tools) environments; };
   meta = {
     description = "Open, simulate, build or deploy a robot project with any WPILib 2026 or 2027 version";
     license = lib.licenses.mit;

@@ -9,13 +9,15 @@ Foundation.
 ```
 wpilib                                   # pick everything in a window
 wpilib code ~/path/to/project            # VS Code, matching the project's version
-wpilib sim --version 2027.0.0-alpha-7    # project in the current directory
+wpilib sim --version 2027.1-1.0-beta     # project in the current directory
 wpilib deploy . -- --dry-run             # extra Gradle arguments after --
-wpilib shell                             # terminal with the right JDK
-wpilib versions                          # or: wpilib projects
+wpilib shell                             # terminal with the right JDK and tools
+wpilib tool glass                        # a tool, from the project's WPILib version
+wpilib versions                          # or: wpilib tools, wpilib projects
 ```
 
-The version picks the *tools* (WPILib VS Code extension and JDK). Project files
+The version picks the *tools*: the WPILib VS Code extension, the JDK, and the
+apps that version's installer ships (see [Tools](#tools)). Project files
 are never changed, and the code always builds against the GradleRIO version in
 its `build.gradle`. Versions can run side by side, each with its own VS Code
 data (sign-ins, history).
@@ -55,6 +57,60 @@ programs.wpilib = {
 The C/C++ extension is unfree, so your nixpkgs has to allow
 `vscode-extension-ms-vscode-cpptools`.
 
+## Tools
+
+Every version comes with the tools its WPILib installer ships, at exactly the
+versions that installer pins:
+
+| | 2026 | 2027 |
+|---|---|---|
+| Glass, OutlineViewer, DataLogTool, SysId, wpical | ✓ | ✓ |
+| roboRIO Team Number Setter, Shuffleboard, SmartDashboard, PathWeaver, RobotBuilder | ✓ | |
+| AdvantageScope, Elastic (the releases the installer bundles) | ✓ | ✓ |
+
+They're downloaded along with the rest of the version, and you can start them
+in three ways:
+
+- `wpilib tool NAME [PROJECT]`, or "Open a tool" in the app. Without
+  `--version`, this uses the project's version, or the newest one outside a
+  project. `wpilib tools` lists a version's tools.
+- By name (`glass`, `sysid`, `advantagescope`...) in `wpilib shell` and in VS
+  Code's terminal.
+- VS Code's **WPILib: Start Tool**, in the 2026 and 2027 alpha extensions (the
+  2027 beta extension no longer has it). The launcher links the tools into the
+  folder that menu reads (`~/wpilib/<year>/tools`, or
+  `~/.local/share/wpilib/<year>/tools` from 2027 alpha 8). If an official WPILib
+  install already owns that folder, it's left alone, and the menu opens that
+  install's tools. Versions from the same year share the folder, so the menu
+  opens the tools of whichever of them was opened last.
+
+### On the system
+
+To start the tools from the app menu without the launcher, like
+[frc-nix](https://github.com/frc4451/frc-nix), install one version's tools
+system-wide. Your robot code still builds in the launcher's environments, which
+keep their own tools.
+
+```nix
+programs.wpilib.tools = {
+  enable = true;                    # works with or without programs.wpilib.enable
+  version = "2027.1-1.0-beta";      # default: the newest full release
+};
+```
+
+Without home-manager, add the overlay and use `pkgs.wpilibTools."<version>".all`,
+or a single tool such as `pkgs.wpilibTools."2026.2.1".glass`, for example in
+`environment.systemPackages`. The newest full release's tools can also be run
+directly:
+
+```
+nix run github:ElliotScher/WPILib-NixOS#glass   # or sysid, advantagescope, shuffleboard...
+nix build github:ElliotScher/WPILib-NixOS#tools-2027_1-1_0-beta
+```
+
+Each tool has an app entry named after its version, such as "Glass (WPILib
+2026.2.1)", so different versions don't get mixed up.
+
 ## What it fixes, and where
 
 Nothing is installed system-wide or in `~/.gradle`. Everything NixOS needs lives
@@ -75,9 +131,15 @@ pkgs.mkShell { shellHook = inputs.wpilib-nixos.lib.gradleHook pkgs; }
 
 ## Development
 
-- `nix/versions.json`: the WPILib versions. After a release, run
-  `scripts/update-versions.sh` (needs a logged-in `gh`) and commit the result.
+- `nix/versions.json`: the WPILib versions, and for each one its extension, JDK
+  and tools, with hashes. It's generated from WPILib's installer releases: after
+  a release, run `scripts/update-versions.sh` (needs a logged-in `gh`) and commit
+  the result. Versions are named as WPILib and GradleRIO name them; from 2027 on
+  that's `2027.1-1.0-beta`, even where the VS Code extension says
+  `2027.1.1-beta-1`.
 - `nix/environments.nix`: one environment per version.
+- `nix/tools.nix`: a version's tools, from WPILib's Maven and the AdvantageScope
+  and Elastic releases.
 - `nix/gradle-home.nix`: the Gradle fixes.
 - `scripts/`: the launcher and its tests.
 - `nix run . -- ARGS` runs the checkout; `nix flake check` tests everything.

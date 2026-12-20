@@ -1,5 +1,6 @@
 # One shell environment per WPILib version in versions.json: that release's VS
-# Code extension and JDK, plus the compiler setup C++ robot projects need.
+# Code extension, JDK and tools (nix/tools.nix), plus the compiler setup C++
+# robot projects need. Each has its tools as `passthru.tools`.
 #
 # `userSettings` are extra VS Code settings for all of them.
 { pkgs, userSettings ? { } }:
@@ -8,15 +9,13 @@ let
   versions = builtins.fromJSON (builtins.readFile ./versions.json);
   gradleHook = pkgs.callPackage ./gradle-home.nix { };
 
-  mkWpilibExtension = version: { sha256, ... }:
+  mkWpilibExtension = version: spec:
     pkgs.vscode-utils.buildVscodeExtension {
       pname = "wpilibsuite-vscode-wpilib";
       name = "wpilibsuite-vscode-wpilib-${version}";
       inherit version;
-      src = pkgs.fetchurl {
-        url = "https://github.com/wpilibsuite/vscode-wpilib/releases/download/v${version}/vscode-wpilib-${version}.vsix";
-        inherit sha256;
-      };
+      # Named after the extension's own version, which the beta's differs from.
+      src = pkgs.fetchurl { inherit (spec.vscode) url sha256; };
       vscodeExtPublisher = "wpilibsuite";
       vscodeExtName = "vscode-wpilib";
       vscodeExtUniqueId = "wpilibsuite.vscode-wpilib-${version}";
@@ -25,6 +24,7 @@ let
   mkShell = version: spec:
     let
       jdk = pkgs."jdk${toString spec.jdk}";
+      tools = import ./tools.nix { inherit pkgs version spec; };
 
       # mkhl.direnv is deliberately missing: a project's .envrc would replace
       # the JDK picked in the launcher.
@@ -66,7 +66,9 @@ let
     in
     pkgs.mkShell {
       name = "wpilib-${version}";
-      packages = [ jdk ];
+      # The tools are downloaded with the rest, so they work offline later too.
+      packages = [ jdk tools.all ];
+      passthru = { inherit tools; };
       env = {
         # mkShell puts the JDK on PATH but doesn't set this.
         JAVA_HOME = jdk.home;
@@ -78,6 +80,9 @@ let
         WPILIB_SETTINGS = settings;
         # nix develop's own $SHELL is a minimal, non-interactive bash.
         WPILIB_SHELL = "${pkgs.bashInteractive}/bin/bash";
+        # For `wpilib tool` and VS Code's Start Tool.
+        WPILIB_TOOLS = tools.all;
+        WPILIB_TOOL_NAMES = lib.concatStringsSep " " tools.all.names;
       };
       shellHook = gradleHook;
       # nixpkgs' extra compiler flags (_FORTIFY_SOURCE at -O0) break native-utils'

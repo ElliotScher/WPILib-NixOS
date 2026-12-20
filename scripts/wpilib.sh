@@ -1,6 +1,7 @@
 # shellcheck shell=bash
 # Runs any WPILib robot project with any published 2026+ WPILib toolset (VS
-# Code extension + JDK). With no arguments it opens a graphical picker.
+# Code extension, JDK and tools), or one of a version's tools. With no
+# arguments it opens a graphical picker.
 #
 # The version only picks the *tools*: project files are never changed, and the
 # code always builds against the GradleRIO version pinned in its build.gradle.
@@ -23,11 +24,14 @@ usage() {
   cat <<'USAGE'
 Usage: wpilib                  pick a project, version and action in a window
        wpilib ACTION [PROJECT] [--version V] [-- GRADLE ARGS...]
+       wpilib tool TOOL [PROJECT] [--version V] [-- TOOL ARGS...]
        wpilib versions         list the WPILib versions available
+       wpilib tools [--version V]   list a version's tools
        wpilib projects         list the robot projects found
 
 Actions: code, sim, build, deploy, shell
-PROJECT defaults to the current directory, V to the version it pins.
+PROJECT defaults to the current directory, V to the version it pins (for a
+tool outside a project: the newest version).
 USAGE
 }
 
@@ -96,6 +100,13 @@ inside() { # ACTION PROJECT VERSION [GRADLE ARGS...]
         install -m 644 "$WPILIB_SETTINGS" "$dir/user-data/User/settings.json"
         echo "$WPILIB_SETTINGS" >"$dir/settings-source"
       fi
+      # The extension's Start Tool menu only looks in its WPILib home.
+      local home
+      if home=$(extension_home "$WPILIB_EXTENSIONS" "${version%%.*}"); then
+        # shellcheck disable=SC2086 # one word per tool
+        sync_home_tools "$home" "$WPILIB_TOOLS" $WPILIB_TOOL_NAMES ||
+          say "$home/tools belongs to another WPILib install, so Start Tool will open its tools"
+      fi
       exec code --user-data-dir "$dir/user-data" --extensions-dir "$dir/extensions" \
         --class=wpilib -n "$project"
       ;;
@@ -103,6 +114,11 @@ inside() { # ACTION PROJECT VERSION [GRADLE ARGS...]
       say "WPILib $version shell, $(java -version 2>&1 | head -n1)"
       # direnv would replace the picked JDK in projects that have an .envrc.
       exec "$SHELL" --rcfile <(echo '[ ! -f ~/.bashrc ] || . ~/.bashrc; _direnv_hook() { :; }') -i
+      ;;
+    tool)
+      local tool=$1
+      shift
+      exec "$WPILIB_TOOLS/bin/$tool" "$@"
       ;;
     *)
       local pin
@@ -112,17 +128,23 @@ inside() { # ACTION PROJECT VERSION [GRADLE ARGS...]
   esac
 }
 
-launch() { # ACTION PROJECT VERSION-OR-EMPTY [GRADLE ARGS...]
-  local action=$1 project=$2 version=$3 pin pin_tools pin_jdk jdk
+launch() { # ACTION PROJECT VERSION-OR-EMPTY [GRADLE ARGS... | TOOL [TOOL ARGS...]]
+  local action=$1 project=$2 version=$3 pin="" pin_tools="" pin_jdk jdk is_project=""
   shift 3
   [ -d "$project" ] || die "no such directory: $project"
   project=$(realpath -- "$project")
-  [ -f "$project/.wpilib/wpilib_preferences.json" ] || die "not a WPILib project: $project"
-  pin=$(project_pin "$project") || pin=
-  pin_tools=
+  # A tool can be started anywhere; it then just uses the newest version.
+  if [ -f "$project/.wpilib/wpilib_preferences.json" ]; then
+    is_project=1
+  elif [ "$action" != tool ]; then
+    die "not a WPILib project: $project"
+  fi
+  if [ -n "$is_project" ]; then pin=$(project_pin "$project") || pin=; fi
   if [ -n "$pin" ]; then pin_tools=$(resolve_version "$versions" "$pin") || pin_tools=; fi
 
-  if [ -z "$version" ]; then
+  if [ -z "$version" ] && [ "$action" = tool ] && [ -z "$pin_tools" ]; then
+    version=$(newest_version "$versions")
+  elif [ -z "$version" ]; then
     [ -n "$pin" ] || die "couldn't find a GradleRIO version in $project - pick one with --version"
     [ -n "$pin_tools" ] || die "there are no tools for WPILib $pin - pick a version with --version"
     version=$pin_tools
@@ -130,7 +152,10 @@ launch() { # ACTION PROJECT VERSION-OR-EMPTY [GRADLE ARGS...]
   fi
   jdk=$(version_jdk "$versions" "$version") || die "unknown WPILib version: $version (see: wpilib versions)"
 
-  if [ -n "$pin_tools" ]; then
+  if [ "$action" = tool ]; then
+    version_tools "$versions" "$version" | cut -f1 | grep -qxF -- "${1:-}" ||
+      die "WPILib $version has no tool '${1:-}'; it has: $(version_tools "$versions" "$version" | cut -f1 | paste -sd ' ')"
+  elif [ -n "$pin_tools" ]; then
     pin_jdk=$(version_jdk "$versions" "$pin_tools")
     if [ "$pin_jdk" != "$jdk" ]; then
       local warning="${project##*/} is pinned to WPILib $pin (JDK $pin_jdk), but $version uses JDK $jdk. Builds will probably fail."
@@ -139,8 +164,8 @@ launch() { # ACTION PROJECT VERSION-OR-EMPTY [GRADLE ARGS...]
     fi
   fi
 
-  remember_recent "$state/recent" "$project"
-  if [ -n "$gui" ] && [ "$action" != code ]; then
+  if [ -n "$is_project" ]; then remember_recent "$state/recent" "$project"; fi
+  if [ -n "$gui" ] && [ "$action" != code ] && [ "$action" != tool ]; then
     exec kgx --title="WPILib: $action ${project##*/}" --working-directory="$project" -- \
       "$self" "$action" "$project" --version "$version" --hold
   fi
@@ -171,7 +196,7 @@ pick() {
   fi
   choice=$(zenity --forms --title=WPILib --text="${project##*/}" --separator='|' \
     --add-combo="WPILib version" --combo-values="$(IFS='|'; echo "${choices[*]}")" \
-    --add-combo="Action" --combo-values="Open in VS Code|Simulate|Build|Deploy to robot|Terminal") || exit 0
+    --add-combo="Action" --combo-values="Open in VS Code|Simulate|Build|Deploy to robot|Terminal|Open a tool") || exit 0
   version=${choice%%|*}
   # Nothing selected means the first entry.
   if [ -z "$version" ]; then version=${choices[0]}; fi
@@ -182,14 +207,51 @@ pick() {
     Build) action=build ;;
     "Deploy to robot") action=deploy ;;
     Terminal) action=shell ;;
+    "Open a tool") action=tool ;;
     *) die "unexpected choice: $choice" ;;
   esac
+  if [ "$action" = tool ]; then
+    local tools_version=${version:-${match:-$(newest_version "$versions")}} tool
+    local -a tool_rows=()
+    mapfile -t tool_rows < <(version_tools "$versions" "$tools_version" | tr '\t' '\n')
+    [ -n "${tool_rows[0]:-}" ] || die "WPILib $tools_version has no tools"
+    tool=$(zenity --list --title=WPILib --text="Which tool, from WPILib $tools_version?" \
+      --width=420 --height=420 --column=command --column=Tool --column=Version \
+      --hide-column=1 --print-column=1 "${tool_rows[@]}") || exit 0
+    [ -n "$tool" ] || exit 0
+    launch tool "$project" "$version" "$tool"
+    return
+  fi
   launch "$action" "$project" "$version"
+}
+
+# list_tools [PROJECT] [--version V]: a version's tools, by default those of
+# the version PROJECT (or the current directory) pins, or else the newest.
+list_tools() {
+  local project=. version="" pin
+  while [ $# -gt 0 ]; do
+    case "$1" in
+      --version) [ $# -ge 2 ] || die "--version needs a value"; version=$2; shift ;;
+      --version=*) version=${1#*=} ;;
+      -*) usage >&2; exit 2 ;;
+      *) project=$1 ;;
+    esac
+    shift
+  done
+  if [ -z "$version" ]; then
+    if pin=$(project_pin "$project"); then version=$(resolve_version "$versions" "$pin") || version=; fi
+    if [ -z "$version" ]; then version=$(newest_version "$versions"); fi
+  fi
+  version_jdk "$versions" "$version" >/dev/null || die "unknown WPILib version: $version (see: wpilib versions)"
+  say "tools of WPILib $version (start one with: wpilib tool COMMAND)"
+  version_tools "$versions" "$version" | while IFS=$'\t' read -r command name tool_version; do
+    printf '%-24s %-24s %s\n' "$command" "$name" "$tool_version"
+  done
 }
 
 main() {
   local action=${1:-} project="" version="" hold="" status=0
-  local -a gradle_args=()
+  local -a gradle_args=() extra=()
   if [ "$action" = __inside ]; then
     shift
     inside "$@"
@@ -199,6 +261,7 @@ main() {
   case "$action" in
     "") pick; return ;;
     versions) jq -r 'to_entries[] | "\(.key)\tJDK \(.value.jdk)"' "$versions"; return ;;
+    tools) shift; list_tools "$@"; return ;;
     projects)
       find_projects "$WPILIB_SEARCH_ROOT" | while IFS= read -r project; do
         printf '%s\t%s\n' "$(project_pin "$project" || echo unknown)" "$project"
@@ -206,6 +269,12 @@ main() {
       return
       ;;
     code | sim | build | deploy | shell) shift ;;
+    tool)
+      shift
+      if [ $# -eq 0 ] || [[ $1 == -* ]]; then usage >&2; exit 2; fi
+      extra=("$(tr '[:upper:]' '[:lower:]' <<<"$1")")
+      shift
+      ;;
     *) usage >&2; exit 2 ;;
   esac
   while [ $# -gt 0 ]; do
@@ -222,8 +291,8 @@ main() {
   if [ ${#gradle_args[@]} -gt 0 ]; then
     case "$action" in code | shell) die "'$action' doesn't take Gradle arguments" ;; esac
   fi
-  if [ -z "$hold" ] || [ "$action" = shell ]; then
-    launch "$action" "${project:-.}" "$version" "${gradle_args[@]}"
+  if [ -z "$hold" ] || [ "$action" = shell ] || [ "$action" = tool ]; then
+    launch "$action" "${project:-.}" "$version" "${extra[@]}" "${gradle_args[@]}"
     return
   fi
   trap : INT # Ctrl+C stops the robot program, not this window
