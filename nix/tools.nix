@@ -13,58 +13,26 @@ let
   guiLibs = pkgs.callPackage ./gui-libs.nix { };
   jdk = pkgs."jdk${toString spec.jdk}";
 
-  # Pinned once; they don't change between releases.
-  icon = name: hash: pkgs.fetchurl { inherit name hash; url = "https://raw.githubusercontent.com/${iconPaths.${name}}"; };
-  iconPaths = {
-    "glass.png" = "wpilibsuite/allwpilib/v2026.2.1/glass/src/app/native/resources/glass-512.png";
-    "outlineviewer.png" = "wpilibsuite/allwpilib/v2026.2.1/outlineviewer/src/main/native/resources/ov-512.png";
-    "datalogtool.png" = "wpilibsuite/allwpilib/v2026.2.1/datalogtool/src/main/native/resources/dlt-512.png";
-    "sysid.png" = "wpilibsuite/allwpilib/v2026.2.1/sysid/src/main/native/resources/sysid-512.png";
-    "wpical.png" = "wpilibsuite/allwpilib/v2026.2.1/wpical/src/main/native/resources/wpical-512.png";
-    "roborioteamnumbersetter.png" = "wpilibsuite/allwpilib/v2026.2.1/roborioteamnumbersetter/src/main/native/resources/rtns-512.png";
-    "advantagescope.png" = "Mechanical-Advantage/AdvantageScope/v27.0.0-beta-1/icons/app/app-icons-linux/512x512.png";
-    "elastic.png" = "Gold872/elastic_dashboard/v2027.0.0-beta1/assets/logos/logo.png";
-    "wpilib.svg" = "wpilibsuite/vscode-wpilib/v2026.2.1/vscode-wpilib/resources/wpilib-icon.svg";
-  };
-  icons = {
-    glass = icon "glass.png" "sha256-u0bQd95U6zLvNS6KGbVezdoLIJ+eWGnebiEkkagbnEo=";
-    outlineviewer = icon "outlineviewer.png" "sha256-dxiPnMGmwXaaFvGgfW8or4KXF8vnn0luiXJfDOkXpj4=";
-    datalogtool = icon "datalogtool.png" "sha256-YpjAAl2jOT5T/QjwCHf988vIXVBPO06Qt7kNT0l1CgU=";
-    sysid = icon "sysid.png" "sha256-sPMkAMANuWnMepHNvGC7iI+d+Hs5w7o+Ksjj3t91Jr8=";
-    wpical = icon "wpical.png" "sha256-he2iz6eE90gM24/tK0i45SB5S4w/Ak5jJIfChrd6iWA=";
-    roborioteamnumbersetter = icon "roborioteamnumbersetter.png" "sha256-UlAJpb44G4//z9zMOUm6FX90Vb1x2piL8XKGnhNg8XM=";
-    advantagescope = icon "advantagescope.png" "sha256-zkjro7KUEBIdXmec3FsmMCBV8vGW2kEm9gT9S+g4n6A=";
-    elastic = icon "elastic.png" "sha256-DKiBG/dC4SV9ywtZbxOMKCAWIOUcomNPUoNlhdzYk54=";
-  };
-  wpilibIcon = icon "wpilib.svg" "sha256-dXIMaIXfRo22jYDTVjZvyn3Q/G7rPOVq0pM4eS/LfaE=";
-
-  descriptions = {
-    Glass = "Dashboard and robot data visualization";
-    OutlineViewer = "NetworkTables browser";
-    DataLogTool = "Download and convert robot data logs";
-    SysId = "System identification for robot mechanisms";
-    wpical = "AprilTag field calibration";
-    roboRIOTeamNumberSetter = "Set a roboRIO's team number";
-    Shuffleboard = "Robot dashboard";
-    SmartDashboard = "Robot dashboard (legacy)";
-    PathWeaver = "Autonomous path planning";
-    RobotBuilder = "Generate robot projects from a description";
-    AdvantageScope = "Robot telemetry and log viewer";
-    Elastic = "Robot dashboard";
-  };
+  inherit (pkgs.callPackage ./tool-meta.nix { }) icons wpilibIcon descriptions;
 
   # A desktop entry per tool; the version is in the name, as several
-  # versions' tools can be installed at once.
+  # versions' tools can be installed at once. It starts its own version's
+  # binary by path, not whichever `glass` comes first on PATH.
   desktopItem = name: command: iconFile: pkgs.makeDesktopItem {
     name = "wpilib-${version}-${command}";
     desktopName = "${name} (WPILib ${version})";
     genericName = descriptions.${name} or name;
     comment = "${descriptions.${name} or name}, from WPILib ${version}";
-    exec = "${command} %F";
+    exec = "@out@/bin/${command} %F";
     icon = iconFile;
     categories = [ "Development" ];
     startupWMClass = command;
   };
+
+  installDesktopItem = item: ''
+    install -Dm644 -t $out/share/applications ${item}/share/applications/*.desktop
+    substituteInPlace $out/share/applications/*.desktop --replace-fail @out@ $out
+  '';
 
   meta = name: tool: {
     description = "${name} ${tool.version}, from WPILib ${version}";
@@ -98,7 +66,7 @@ let
       pname = command;
       inherit (tool) version;
       src = fetch name tool;
-      nativeBuildInputs = with pkgs; [ unzip autoPatchelfHook makeWrapper copyDesktopItems ];
+      nativeBuildInputs = with pkgs; [ unzip autoPatchelfHook makeWrapper ];
       buildInputs = [ pkgs.stdenv.cc.cc.lib ] ++ sdlLibs
         # wpical: OpenCV's LAPACK; the team number setter: mDNS.
         ++ lib.optional (name == "wpical") pkgs.gfortran.cc.lib
@@ -114,7 +82,7 @@ let
         install -Dm644 ${icons.${command}} $out/share/icons/hicolor/512x512/apps/wpilib-${command}.png
         runHook postInstall
       '';
-      desktopItems = [ (desktopItem name command "wpilib-${command}") ];
+      postInstall = installDesktopItem (desktopItem name command "wpilib-${command}");
       meta = meta name tool;
     };
 
@@ -135,7 +103,7 @@ let
       inherit (tool) version;
       src = fetch name tool;
       dontUnpack = true;
-      nativeBuildInputs = with pkgs; [ makeWrapper copyDesktopItems ];
+      nativeBuildInputs = with pkgs; [ makeWrapper ];
       installPhase = ''
         runHook preInstall
         install -Dm644 $src $out/share/java/${command}-${tool.version}.jar
@@ -146,7 +114,7 @@ let
         install -Dm644 ${wpilibIcon} $out/share/icons/hicolor/scalable/apps/wpilib-${command}.svg
         runHook postInstall
       '';
-      desktopItems = [ (desktopItem name command "wpilib-${command}") ];
+      postInstall = installDesktopItem (desktopItem name command "wpilib-${command}");
       meta = meta name tool // { sourceProvenance = [ lib.sourceTypes.binaryBytecode ]; };
     };
 
@@ -156,7 +124,7 @@ let
       pname = "advantagescope";
       inherit (tool) version;
       src = fetch name tool;
-      nativeBuildInputs = with pkgs; [ unzip autoPatchelfHook makeWrapper copyDesktopItems ];
+      nativeBuildInputs = with pkgs; [ unzip autoPatchelfHook makeWrapper ];
       buildInputs = with pkgs; [
         stdenv.cc.cc.lib alsa-lib at-spi2-atk at-spi2-core cairo cups dbus expat glib gtk3 libdrm
         libgbm libxkbcommon nspr nss pango systemd libx11 libxcb libxcomposite libxdamage libxext
@@ -178,7 +146,7 @@ let
         install -Dm644 ${icons.advantagescope} $out/share/icons/hicolor/512x512/apps/wpilib-advantagescope.png
         runHook postInstall
       '';
-      desktopItems = [ (desktopItem name "advantagescope" "wpilib-advantagescope") ];
+      postInstall = installDesktopItem (desktopItem name "advantagescope" "wpilib-advantagescope");
       meta = meta name tool;
     };
 
@@ -192,7 +160,7 @@ let
       pname = "elastic";
       inherit (tool) version;
       src = fetch name tool;
-      nativeBuildInputs = with pkgs; [ unzip autoPatchelfHook makeWrapper copyDesktopItems ];
+      nativeBuildInputs = with pkgs; [ unzip autoPatchelfHook makeWrapper ];
       buildInputs = with pkgs; [ stdenv.cc.cc.lib gtk3 glib pango cairo gdk-pixbuf harfbuzz atk libepoxy fontconfig libx11 libdrm libgbm ];
       # Only for running Dart code on a JVM, which Elastic doesn't.
       autoPatchelfIgnoreMissingDeps = [ "libjvm.so" ];
@@ -210,7 +178,7 @@ let
         install -Dm644 ${icons.elastic} $out/share/icons/hicolor/512x512/apps/wpilib-elastic.png
         runHook postInstall
       '';
-      desktopItems = [ (desktopItem name "elastic" "wpilib-elastic") ];
+      postInstall = installDesktopItem (desktopItem name "elastic" "wpilib-elastic");
       meta = meta name tool;
     };
 

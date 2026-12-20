@@ -8,6 +8,21 @@ let
     nixos-colors = ../icons/nixos-colors.svg;
     quadrants = ../icons/quadrants.svg;
   };
+
+  # Every tool any version has, by command: { glass = "Glass"; ... }.
+  toolNames = lib.foldl' (names: spec: names // lib.mapAttrs' (name: _: lib.nameValuePair (lib.toLower name) name) (spec.tools or { }))
+    { } (lib.attrValues versions);
+  toolMeta = pkgs.callPackage ./tool-meta.nix { };
+  # One app entry per tool, which asks which version to start.
+  toolEntries = lib.mapAttrs' (command: name: lib.nameValuePair "wpilib-${command}" {
+    inherit name;
+    genericName = toolMeta.descriptions.${name} or name;
+    comment = "${toolMeta.descriptions.${name} or name}, from the WPILib version you pick";
+    exec = "${lib.getExe cfg.package} tool ${command} --pick";
+    icon = "${toolMeta.iconFor command}";
+    categories = [ "Development" ];
+    settings.StartupWMClass = command;
+  }) toolNames;
 in
 {
   options.programs.wpilib = {
@@ -41,6 +56,16 @@ in
       description = "The app's icon: one of those in icons/, or a path to an image.";
     };
 
+    toolEntries = lib.mkOption {
+      type = lib.types.bool;
+      default = true;
+      description = ''
+        An app entry per WPILib tool (Glass, SysId, AdvantageScope...), which asks
+        which WPILib version's tool to start, newest first. A version's tool is
+        downloaded the first time it's started, and kept for offline use.
+      '';
+    };
+
     tools = {
       # The launcher's versions always use their own tools; these are for
       # starting from the app menu or a terminal without it.
@@ -67,15 +92,17 @@ in
     (lib.mkIf cfg.enable {
       home.packages = [ cfg.package ];
 
-      xdg.desktopEntries.wpilib = {
-        name = "WPILib";
-        genericName = "Robot Project Launcher";
-        exec = lib.getExe cfg.package;
-        icon = "${icons.${toString cfg.icon} or cfg.icon}";
-        comment = cfg.package.meta.description;
-        categories = [ "Development" "IDE" ];
-        settings.StartupWMClass = "wpilib";
-      };
+      xdg.desktopEntries = {
+        wpilib = {
+          name = "WPILib";
+          genericName = "Robot Project Launcher";
+          exec = lib.getExe cfg.package;
+          icon = "${icons.${toString cfg.icon} or cfg.icon}";
+          comment = cfg.package.meta.description;
+          categories = [ "Development" "IDE" ];
+          settings.StartupWMClass = "wpilib";
+        };
+      } // lib.optionalAttrs cfg.toolEntries toolEntries;
     })
 
     (lib.mkIf cfg.tools.enable {

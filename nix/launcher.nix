@@ -15,6 +15,14 @@ let
   environmentTable = pkgs.writeText "wpilib-environments" (lib.concatLines (lib.mapAttrsToList
     (version: env: "${version}\t${builtins.unsafeDiscardOutputDependency env.drvPath}")
     environments));
+
+  # VERSION<tab>COMMAND<tab>DERIVATION of every version's tools, likewise: a
+  # tool started on its own (`wpilib tool`) downloads only itself.
+  toolTable = pkgs.writeText "wpilib-tools" (lib.concatLines (lib.concatLists (lib.mapAttrsToList
+    (version: env: lib.mapAttrsToList
+      (command: tool: "${version}\t${command}\t${builtins.unsafeDiscardOutputDependency tool.drvPath}")
+      (removeAttrs env.tools [ "all" ]))
+    environments)));
 in
 pkgs.writeShellApplication {
   name = "wpilib";
@@ -23,6 +31,7 @@ pkgs.writeShellApplication {
     WPILIB_LIB=${../scripts/wpilib-lib.sh}
     WPILIB_VERSIONS=${./versions.json}
     WPILIB_ENVIRONMENTS=${environmentTable}
+    WPILIB_TOOL_TABLE=${toolTable}
     WPILIB_SEARCH_ROOT="''${WPILIB_SEARCH_ROOT:-${searchRoot}}"
   '' + builtins.readFile ../scripts/wpilib.sh;
   # tools: every version's, as nix/tools.nix makes them.

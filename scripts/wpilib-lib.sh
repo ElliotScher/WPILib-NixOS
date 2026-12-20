@@ -45,6 +45,22 @@ version_tools() {
     | "\(.key | ascii_downcase)\t\(.key)\t\(.value.version)"' "$1"
 }
 
+# tool_versions VERSIONS COMMAND: "VERSION<TAB>TOOL VERSION<TAB>NAME" for each
+# version that has the tool COMMAND, newest first.
+tool_versions() {
+  jq -r --arg c "$2" 'to_entries | reverse[] | .key as $v | .value.tools // {} | to_entries[]
+    | select(.key | ascii_downcase == $c) | "\($v)\t\(.value.version)\t\(.key)"' "$1"
+}
+
+# tool_drv TABLE VERSION COMMAND: the derivation of VERSION's tool COMMAND.
+tool_drv() {
+  local version command drv
+  while IFS=$'\t' read -r version command drv; do
+    if [ "$version" = "$2" ] && [ "$command" = "$3" ]; then echo "$drv"; return 0; fi
+  done <"$1"
+  return 1
+}
+
 # newest_version VERSIONS: the last (newest) version.
 newest_version() {
   jq -er 'keys_unsorted | last' "$1"

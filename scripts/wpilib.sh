@@ -15,6 +15,7 @@ source "${WPILIB_LIB:-$(dirname "${BASH_SOURCE[0]}")/wpilib-lib.sh}"
 
 self=$(readlink -f "$0")
 gui=
+tool_pick=
 state=${XDG_STATE_HOME:-$HOME/.local/state}/wpilib-launcher
 # Not .../wpilib: WPILib 2027 keeps its own files there.
 data=${XDG_DATA_HOME:-$HOME/.local/share}/wpilib-launcher
@@ -24,14 +25,15 @@ usage() {
   cat <<'USAGE'
 Usage: wpilib                  pick a project, version and action in a window
        wpilib ACTION [PROJECT] [--version V] [-- GRADLE ARGS...]
-       wpilib tool TOOL [PROJECT] [--version V] [-- TOOL ARGS...]
+       wpilib tool TOOL [PROJECT] [--version V | --pick] [-- TOOL ARGS...]
        wpilib versions         list the WPILib versions available
        wpilib tools [--version V]   list a version's tools
        wpilib projects         list the robot projects found
 
 Actions: code, sim, build, deploy, shell
 PROJECT defaults to the current directory, V to the version it pins (for a
-tool outside a project: the newest version).
+tool outside a project: the newest version). --pick asks which version, in a
+window.
 USAGE
 }
 
@@ -46,36 +48,52 @@ die() {
   exit 1
 }
 
-# prepare VERSION: downloads the version's environment into a saved profile,
-# which also keeps it from being garbage collected. If that fails (offline at
-# an event, say), the copy saved last time is used.
-prepare() {
-  local profile=$state/$1 log pid drv
-  drv=$(environment_drv "$WPILIB_ENVIRONMENTS" "$1")
-  mkdir -p "$state"
+# save_profile PROFILE WHAT COMMAND...: runs COMMAND, which downloads WHAT into
+# the saved profile PROFILE; that also keeps it from being garbage collected.
+# If it fails (offline at an event, say), the copy saved last time is used.
+save_profile() {
+  local profile=$1 what=$2 log pid
+  shift 2
+  mkdir -p "$(dirname "$profile")"
   log=$(mktemp)
-  nix_develop --profile "$profile" "$drv^*" --command true >"$log" 2>&1 &
+  "$@" >"$log" 2>&1 &
   pid=$!
   if [ -n "$gui" ]; then
     tail --pid="$pid" -f /dev/null |
       zenity --progress --pulsate --auto-close --no-cancel --title=WPILib \
-        --text="Getting WPILib $1 ready..." || true
+        --text="Getting $what ready..." || true
   else
-    say "getting WPILib $1 ready..."
+    say "getting $what ready..."
   fi
   if wait "$pid"; then
     # Old generations would pin outdated copies forever.
     nix --extra-experimental-features "nix-command flakes" profile wipe-history --profile "$profile" >/dev/null 2>&1 || true
   elif [ -e "$profile" ]; then
-    say "couldn't refresh WPILib $1, using the saved copy"
+    say "couldn't refresh $what, using the saved copy"
   else
     tail -n 15 "$log" >&2
     local reason
     reason=$(tail -n 5 "$log")
     rm -f "$log"
-    die "couldn't set up WPILib $1:"$'\n'"$reason"
+    die "couldn't set up $what:"$'\n'"$reason"
   fi
   rm -f "$log"
+}
+
+# prepare VERSION: the version's environment, saved in $state/VERSION.
+prepare() {
+  local drv
+  drv=$(environment_drv "$WPILIB_ENVIRONMENTS" "$1")
+  save_profile "$state/$1" "WPILib $1" nix_develop --profile "$state/$1" "$drv^*" --command true
+}
+
+# prepare_tool VERSION COMMAND: just that tool, saved in $state/tools - so
+# starting Glass doesn't download the version's JDK and VS Code extensions.
+prepare_tool() {
+  local drv profile=$state/tools/$1/$2
+  drv=$(tool_drv "$WPILIB_TOOL_TABLE" "$1" "$2") || die "WPILib $1 has no tool '$2'"
+  save_profile "$profile" "$2 from WPILib $1" \
+    nix --extra-experimental-features "nix-command flakes" build --no-link --profile "$profile" "$drv^*"
 }
 
 # Runs inside the version's devShell.
@@ -115,11 +133,6 @@ inside() { # ACTION PROJECT VERSION [GRADLE ARGS...]
       # direnv would replace the picked JDK in projects that have an .envrc.
       exec "$SHELL" --rcfile <(echo '[ ! -f ~/.bashrc ] || . ~/.bashrc; _direnv_hook() { :; }') -i
       ;;
-    tool)
-      local tool=$1
-      shift
-      exec "$WPILIB_TOOLS/bin/$tool" "$@"
-      ;;
     *)
       local pin
       pin=$(project_pin "$project") || pin=
@@ -141,6 +154,10 @@ launch() { # ACTION PROJECT VERSION-OR-EMPTY [GRADLE ARGS... | TOOL [TOOL ARGS..
   fi
   if [ -n "$is_project" ]; then pin=$(project_pin "$project") || pin=; fi
   if [ -n "$pin" ]; then pin_tools=$(resolve_version "$versions" "$pin") || pin_tools=; fi
+  if [ "$action" = tool ] && [ -n "$tool_pick" ] && [ -z "$version" ]; then
+    gui=1 # started from its app entry: show progress and errors in windows
+    version=$(pick_tool_version "${1:-}" "$pin_tools") || exit 0
+  fi
 
   if [ -z "$version" ] && [ "$action" = tool ] && [ -z "$pin_tools" ]; then
     version=$(newest_version "$versions")
@@ -165,12 +182,44 @@ launch() { # ACTION PROJECT VERSION-OR-EMPTY [GRADLE ARGS... | TOOL [TOOL ARGS..
   fi
 
   if [ -n "$is_project" ]; then remember_recent "$state/recent" "$project"; fi
+  if [ "$action" = tool ]; then
+    local tool=$1
+    shift
+    prepare_tool "$version" "$tool"
+    cd "$project"
+    exec "$state/tools/$version/$tool/bin/$tool" "$@"
+  fi
   if [ -n "$gui" ] && [ "$action" != code ] && [ "$action" != tool ]; then
     exec kgx --title="WPILib: $action ${project##*/}" --working-directory="$project" -- \
       "$self" "$action" "$project" --version "$version" --hold
   fi
   prepare "$version"
   nix_develop "$state/$version" --command "$self" __inside "$action" "$project" "$version" "$@"
+}
+
+# pick_tool_version COMMAND [PREFERRED]: asks which version of the tool COMMAND
+# to start, newest first - PREFERRED (the project's version) at the top. Prints
+# the version; fails if nothing was picked.
+pick_tool_version() {
+  local command=$1 preferred=${2:-} name version tool_version line
+  local -a rows=() lines=()
+  gui=1
+  mapfile -t lines < <(tool_versions "$versions" "$command")
+  [ -n "${lines[0]:-}" ] || die "no WPILib version has a tool '$command'"
+  name=$(cut -f3 <<<"${lines[0]}")
+  for line in "${lines[@]}"; do
+    IFS=$'\t' read -r version tool_version _ <<<"$line"
+    if [ "$version" = "$preferred" ]; then
+      rows=("$version" "$version (this project)" "$tool_version" "${rows[@]}")
+    else
+      rows+=("$version" "$version" "$tool_version")
+    fi
+  done
+  version=$(zenity --list --title="$name" --text="Which WPILib version of $name?" \
+    --width=420 --height=440 --column=version --column="WPILib version" --column="$name version" \
+    --hide-column=1 --print-column=1 "${rows[@]}") || return 1
+  [ -n "$version" ] || return 1
+  echo "$version"
 }
 
 pick() {
@@ -282,6 +331,7 @@ main() {
       --version) [ $# -ge 2 ] || die "--version needs a value"; version=$2; shift ;;
       --version=*) version=${1#*=} ;;
       --hold) hold=1 ;; # set by the picker: keep the terminal open at the end
+      --pick) [ "$action" = tool ] || { usage >&2; exit 2; }; tool_pick=1 ;; # ask which version
       --) shift; gradle_args=("$@"); break ;;
       -*) usage >&2; exit 2 ;;
       *) [ -z "$project" ] || { usage >&2; exit 2; }; project=$1 ;;

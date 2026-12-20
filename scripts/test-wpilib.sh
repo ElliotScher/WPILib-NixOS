@@ -131,16 +131,36 @@ if [ "$1 $2" = "develop --profile" ]; then
   touch "$3"
 elif [ "$1" = develop ]; then
   shift; echo "ENTER ${1##*/}"; shift 3; printf 'ARG %s\n' "$@"
+elif [ "$1 $2 $3" = "build --no-link --profile" ]; then
+  [ -z "${NIX_OFFLINE:-}" ] || { echo "no network" >&2; exit 1; }
+  # A "tool" that says what it is and how it was started.
+  drv=${5%.drv^*} command=${drv##*/} version=${drv%/*}
+  mkdir -p "$4/bin"
+  printf '#!%s\necho "RAN %s %s in $PWD"; printf "ARG %%s\\n" "$@"\n' "$BASH" "${version##*/}" "$command" >"$4/bin/$command"
+  chmod +x "$4/bin/$command"
 fi
 N
+# zenity: says what it was asked; a list "picks" $ZENITY_PICK.
+echo "#!$BASH" >"$tmp/bin/zenity"
+cat >>"$tmp/bin/zenity" <<'Z'
+printf '%s\n' "$*" >>"$ZENITY_LOG"
+case " $* " in *" --progress "*) cat >/dev/null ;; *" --list "*) echo "$ZENITY_PICK" ;; esac
+Z
+chmod +x "$tmp/bin/zenity"
 chmod +x "$tmp/bin/nix"
 envs=$tmp/hub/environments
 jq -r 'keys_unsorted[] | "\(.)\t/drv/\(.).drv"' "$v" >"$envs"
 eq "environment lookup" /drv/2026.2.1.drv "$(environment_drv "$envs" 2026.2.1)"
 if environment_drv "$envs" 2026 >/dev/null; then echo "FAIL: partial version matched" >&2; exit 1; fi
+tool_table=$tmp/hub/tools
+jq -r 'to_entries[] | .key as $v | .value.tools | keys_unsorted[] | "\($v)\t\(ascii_downcase)\t/drv/\($v)/\(ascii_downcase).drv"' "$v" >"$tool_table"
+eq "tool lookup" /drv/2026.2.1/shuffleboard.drv "$(tool_drv "$tool_table" 2026.2.1 shuffleboard)"
+if tool_drv "$tool_table" 2027.1-1.0-beta shuffleboard >/dev/null; then echo "FAIL: tool of another version" >&2; exit 1; fi
+eq "a tool's versions, newest first" "2027.1-1.0-beta 2026.2.1" "$(tool_versions "$v" glass | cut -f1 | paste -sd ' ')"
+eq "a tool's name and version" "26.0.0 AdvantageScope" "$(tool_versions "$v" advantagescope | cut -f2,3 | tr '\t' ' ')"
 run() {
   env PATH="$tmp/bin:$PATH" HOME="$tmp/home" XDG_STATE_HOME="$tmp/xdg" XDG_DATA_HOME="$tmp/xdg-data" \
-    WPILIB_VERSIONS="$v" WPILIB_ENVIRONMENTS="$envs" WPILIB_SEARCH_ROOT="$root" bash "$here/wpilib.sh" "$@" 2>&1
+    WPILIB_VERSIONS="$v" WPILIB_ENVIRONMENTS="$envs" WPILIB_TOOL_TABLE="$tool_table" ZENITY_LOG="$tmp/zenity.log" WPILIB_SEARCH_ROOT="$root" bash "$here/wpilib.sh" "$@" 2>&1
 }
 out=$(run build "$root/rio")
 has "uses the pin" "ENTER 2026.2.1" "$out"
@@ -171,11 +191,25 @@ out=$(run build "$root/beta")
 has "beta pin used as is" "ENTER 2027.1-1.0-beta" "$out"
 [[ $out != *"no separate tools"* ]] || { echo "FAIL: beta fell back" >&2; exit 1; }
 out=$(cd "$tmp" && run tool glass)
-has "tool outside a project: newest" "ENTER 2027.1-1.0-beta" "$out"
-has "tool started" $'ARG tool\nARG '"$tmp"$'\nARG 2027.1-1.0-beta\nARG glass' "$out"
+has "tool outside a project: newest, on its own" "RAN 2027.1-1.0-beta glass in $tmp" "$out"
+[[ $out != *ENTER* ]] || { echo "FAIL: a tool entered the whole environment" >&2; exit 1; }
+out=$(cd "$tmp" && NIX_OFFLINE=1 run tool glass)
+has "offline tool uses the saved copy" "couldn't refresh glass from WPILib 2027.1-1.0-beta, using the saved copy" "$out"
+has "offline tool still started" "RAN 2027.1-1.0-beta glass" "$out"
+if out=$(NIX_OFFLINE=1 run tool glass --version 2026.2.1); then echo "FAIL: offline tool, never saved" >&2; exit 1; fi
+has "offline tool error" "couldn't set up glass from WPILib 2026.2.1" "$out"
 out=$(run tool Shuffleboard "$root/rio" -- --x "a b")
-has "tool of the project's version" "ENTER 2026.2.1" "$out"
-has "tool name and args" $'ARG shuffleboard\nARG --x\nARG a b' "$out"
+has "tool of the project's version, in it" "RAN 2026.2.1 shuffleboard in $root/rio" "$out"
+has "tool args" $'ARG --x\nARG a b' "$out"
+rm -f "$tmp/zenity.log"
+out=$(ZENITY_PICK=2026.2.1 run tool glass "$root/beta" --pick)
+has "picked version started" "RAN 2026.2.1 glass" "$out"
+picker=$(grep -- --list "$tmp/zenity.log")
+has "picker: project's version first, then newest first" \
+  "2027.1-1.0-beta 2027.1-1.0-beta (this project) 2027.1-1.0-beta 2026.2.1 2026.2.1 2026.2.1" "$picker"
+grep -q -- --progress "$tmp/zenity.log" || { echo "FAIL: no progress window from the app entry" >&2; exit 1; }
+if ZENITY_PICK='' run tool glass --pick >/dev/null; then :; else echo "FAIL: cancelling the picker is an error" >&2; exit 1; fi
+if run build "$root/rio" --pick >/dev/null; then echo "FAIL: --pick outside tool" >&2; exit 1; fi
 if out=$(run tool shuffleboard "$root/beta"); then echo "FAIL: 2027 has no Shuffleboard" >&2; exit 1; fi
 has "unknown tool" "WPILib 2027.1-1.0-beta has no tool 'shuffleboard'; it has: glass" "$out"
 if run tool >/dev/null; then echo "FAIL: tool without a name" >&2; exit 1; fi

@@ -68,14 +68,20 @@ versions that installer pins:
 | roboRIO Team Number Setter, Shuffleboard, SmartDashboard, PathWeaver, RobotBuilder | ✓ | |
 | AdvantageScope, Elastic (the releases the installer bundles) | ✓ | ✓ |
 
-They're downloaded along with the rest of the version, and you can start them
-in three ways:
+You can start them in four ways:
 
+- **From the app menu.** With the home-manager module, every tool gets one app
+  entry ("Glass", "SysId", "AdvantageScope"...). It asks which WPILib version to
+  start, newest first (betas included). Only that version's tool is downloaded,
+  the first time it's started, and it's kept for offline use after that.
+  `programs.wpilib.toolEntries = false;` leaves the entries out.
 - `wpilib tool NAME [PROJECT]`, or "Open a tool" in the app. Without
   `--version`, this uses the project's version, or the newest one outside a
-  project. `wpilib tools` lists a version's tools.
+  project; `--pick` asks, as the app entries do. `wpilib tools` lists a
+  version's tools.
 - By name (`glass`, `sysid`, `advantagescope`...) in `wpilib shell` and in VS
-  Code's terminal.
+  Code's terminal. A version's environment includes all its tools, so they're
+  downloaded along with it.
 - VS Code's **WPILib: Start Tool**, in the 2026 and 2027 alpha extensions (the
   2027 beta extension no longer has it). The launcher links the tools into the
   folder that menu reads (`~/wpilib/<year>/tools`, or
@@ -86,8 +92,8 @@ in three ways:
 
 ### On the system
 
-To start the tools from the app menu without the launcher, like
-[frc-nix](https://github.com/frc4451/frc-nix), install one version's tools
+To have one version's tools installed like any other package instead, the
+way [frc-nix](https://github.com/frc4451/frc-nix) does it, install them
 system-wide. Your robot code still builds in the launcher's environments, which
 keep their own tools.
 
