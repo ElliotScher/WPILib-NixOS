@@ -8,5 +8,6 @@
   "2027.0.0-alpha-5": { "jdk": 25, "sha256": "2bbd04eddda28f8caaf56376597a80b0ac7b90b4c42686cc44acc2b3aeab3e26" },
   "2027.0.0-alpha-6": { "jdk": 25, "sha256": "bff04c574797a40da79e5da53244753a6ac9b8cb204b8d0c9e8f8f9e722a42ef" },
   "2027.0.0-alpha-7": { "jdk": 25, "sha256": "c95cfb900808541113d8869d6fdb463f8bc4ee9aec01a73dfaeec28d596a6c87" },
-  "2027.0.0-alpha-8": { "jdk": 25, "sha256": "21f0f21418ffad867c763d6b3bf2ac299f9a4b7a8d41c18a9cafe324fdedeac4" }
+  "2027.0.0-alpha-8": { "jdk": 25, "sha256": "21f0f21418ffad867c763d6b3bf2ac299f9a4b7a8d41c18a9cafe324fdedeac4" },
+  "2027.1.1-beta-1": { "jdk": 25, "sha256": "af4ce0bb1f6999323390034d45d356bf10de3746a00194c81a922977b664da7a" }
 }

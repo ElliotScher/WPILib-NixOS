@@ -47,7 +47,7 @@ imports = [ inputs.wpilib-nixos.homeModules.default ];
 programs.wpilib = {
   enable = true;
   searchRoot = "/home/me/robots";   # where the app looks for projects
-  icon = "nixos-colors";            # or "snowflake" (default), "split", a path
+  icon = "nixos-colors";            # or "snowflake" (default), "split", "quadrants", a path
   vscodeSettings = { };             # for every version
 };
 ```

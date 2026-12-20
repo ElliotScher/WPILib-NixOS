@@ -5,6 +5,7 @@ let
     snowflake = ../icons/snowflake.svg;
     split = ../icons/split.svg;
     nixos-colors = ../icons/nixos-colors.svg;
+    quadrants = ../icons/quadrants.svg;
   };
 in
 {
