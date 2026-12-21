@@ -92,6 +92,9 @@ prepare() {
 prepare_tool() {
   local drv profile=$state/tools/$1/$2
   drv=$(tool_drv "$WPILIB_TOOL_TABLE" "$1" "$2") || die "WPILib $1 has no tool '$2'"
+  case $drv in unfree:*)
+    die "$2 is unfree, and your nixpkgs doesn't allow it: add \"${drv#unfree:}\" to nixpkgs.config.allowUnfreePredicate (see the README)" ;;
+  esac
   save_profile "$profile" "$2 from WPILib $1" \
     nix --extra-experimental-features "nix-command flakes" build --no-link --profile "$profile" "$drv^*"
 }

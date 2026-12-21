@@ -67,6 +67,7 @@ versions that installer pins:
 | Glass, OutlineViewer, DataLogTool, SysId, wpical | ✓ | ✓ |
 | roboRIO Team Number Setter, Shuffleboard, SmartDashboard, PathWeaver, RobotBuilder | ✓ | |
 | AdvantageScope, Elastic (the releases the installer bundles) | ✓ | ✓ |
+| FIRST Driver Station (see [below](#the-first-driver-station)) | | ✓ |
 
 You can start them in four ways:
 
@@ -89,6 +90,47 @@ You can start them in four ways:
   install already owns that folder, it's left alone, and the menu opens that
   install's tools. Versions from the same year share the folder, so the menu
   opens the tools of whichever of them was opened last.
+
+### The FIRST Driver Station
+
+From 2027 on, each version also has the FIRST Driver Station released with it
+(`2027.1.0-beta` for `2027.1-1.0-beta`), from
+[its own releases](https://github.com/wpilibsuite/FirstDriverStation-Public)
+rather than the installer: `wpilib tool driverstation`, or the "FIRST Driver
+Station" app entry. It differs from the other tools in three ways:
+
+- **It's unfree.** Its license (in the package's `share/licenses`) lets you use
+  it, but not pass it on. So it's only downloaded when you start it, not with
+  the rest of its version, and it isn't in `wpilib shell` or VS Code's Start
+  Tool (nor in `.all` of [On the system](#on-the-system): install
+  `pkgs.wpilibTools."<version>".driverstation` for that). With home-manager or
+  the overlay, your nixpkgs has to allow `first-driverstation`, as it does the
+  C/C++ extension:
+
+  ```nix
+  nixpkgs.config.allowUnfreePredicate = pkg: builtins.elem (lib.getName pkg) [
+    "vscode-extension-ms-vscode-cpptools" "first-driverstation"
+  ];
+  ```
+
+- **It needs to read the keyboard and controllers**, which takes NixOS
+  settings. Without them it quits with "No keyboard found":
+
+  ```nix
+  # NixOS configuration
+  imports = [ inputs.wpilib-nixos.nixosModules.default ];
+  programs.wpilib.driverStation = {
+    enable = true;     # controllers (hidraw) for whoever is logged in
+    users = [ "me" ];  # the input group, for /dev/input
+  };
+  ```
+
+  The input group lets every program you run read every keyboard and mouse,
+  which is what the Driver Station's own Linux instructions ask for too. Log
+  out and back in afterwards.
+- **It isn't a WPILib release**, so it may be newer than, or behave unlike, the
+  tools of its version. Its settings and logs are in
+  `~/.local/share/FIRSTDriverStation`.
 
 ### On the system
 
@@ -144,8 +186,9 @@ pkgs.mkShell { shellHook = inputs.wpilib-nixos.lib.gradleHook pkgs; }
   that's `2027.1-1.0-beta`, even where the VS Code extension says
   `2027.1.1-beta-1`.
 - `nix/environments.nix`: one environment per version.
-- `nix/tools.nix`: a version's tools, from WPILib's Maven and the AdvantageScope
-  and Elastic releases.
+- `nix/tools.nix`: a version's tools, from WPILib's Maven and the AdvantageScope,
+  Elastic and FIRST Driver Station releases.
+- `nix/nixos-module.nix`: the Driver Station's controller access.
 - `nix/gradle-home.nix`: the Gradle fixes.
 - `scripts/`: the launcher and its tests.
 - `nix run . -- ARGS` runs the checkout; `nix flake check` tests everything.

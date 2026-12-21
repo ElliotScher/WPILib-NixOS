@@ -25,7 +25,8 @@ cat >"$v" <<'J'
     "AdvantageScope": { "kind": "advantagescope", "version": "26.0.0" } } },
   "2027.0.0-alpha-8": { "jdk": 25, "tools": {} },
   "2027.1-1.0-beta": { "jdk": 25, "tools": {
-    "Glass": { "kind": "native", "version": "2027.1-1.0-beta" } } }
+    "Glass": { "kind": "native", "version": "2027.1-1.0-beta" },
+    "DriverStation": { "kind": "driverstation", "version": "2027.1.0-beta" } } }
 }
 J
 
@@ -58,7 +59,7 @@ eq "newest version" 2027.1-1.0-beta "$(newest_version "$v")"
 eq "version sort" "2026.1.1-beta-1 2026.1.1 2027.0.0-alpha-8 2027.0.0-alpha-10 2027.1-1.0-beta 2027.1-1.0" \
   "$(printf '%s\n' 2027.1-1.0 2027.0.0-alpha-10 2026.1.1 2027.1-1.0-beta 2026.1.1-beta-1 2027.0.0-alpha-8 | sort_versions | paste -sd ' ')"
 eq "tools of a version" "glass shuffleboard advantagescope" "$(version_tools "$v" 2026.2.1 | cut -f1 | paste -sd ' ')"
-eq "tool versions" "Glass 2027.1-1.0-beta" "$(version_tools "$v" 2027.1-1.0-beta | cut -f2,3 | tr '\t' ' ')"
+eq "tool versions" "Glass 2027.1-1.0-beta,DriverStation 2027.1.0-beta" "$(version_tools "$v" 2027.1-1.0-beta | cut -f2,3 | tr "\t" " " | paste -sd ,)"
 if resolve_version "$v" 2025.3.2 >/dev/null; then echo "FAIL: resolved 2025" >&2; exit 1; fi
 
 eq "java sim" simulateJava "$(gradle_task sim java 2026.2.1)"
@@ -154,6 +155,8 @@ eq "environment lookup" /drv/2026.2.1.drv "$(environment_drv "$envs" 2026.2.1)"
 if environment_drv "$envs" 2026 >/dev/null; then echo "FAIL: partial version matched" >&2; exit 1; fi
 tool_table=$tmp/hub/tools
 jq -r 'to_entries[] | .key as $v | .value.tools | keys_unsorted[] | "\($v)\t\(ascii_downcase)\t/drv/\($v)/\(ascii_downcase).drv"' "$v" >"$tool_table"
+# What launcher.nix writes for a tool nixpkgs's config doesn't allow.
+sed -i "s|/drv/2027.1-1.0-beta/driverstation.drv|unfree:first-driverstation|" "$tool_table"
 eq "tool lookup" /drv/2026.2.1/shuffleboard.drv "$(tool_drv "$tool_table" 2026.2.1 shuffleboard)"
 if tool_drv "$tool_table" 2027.1-1.0-beta shuffleboard >/dev/null; then echo "FAIL: tool of another version" >&2; exit 1; fi
 eq "a tool's versions, newest first" "2027.1-1.0-beta 2026.2.1" "$(tool_versions "$v" glass | cut -f1 | paste -sd ' ')"
@@ -198,6 +201,8 @@ has "offline tool uses the saved copy" "couldn't refresh glass from WPILib 2027.
 has "offline tool still started" "RAN 2027.1-1.0-beta glass" "$out"
 if out=$(NIX_OFFLINE=1 run tool glass --version 2026.2.1); then echo "FAIL: offline tool, never saved" >&2; exit 1; fi
 has "offline tool error" "couldn't set up glass from WPILib 2026.2.1" "$out"
+if out=$(cd "$tmp" && run tool driverstation); then echo "FAIL: started an unfree tool nixpkgs doesn't allow" >&2; exit 1; fi
+has "says how to allow an unfree tool" 'add "first-driverstation" to nixpkgs.config.allowUnfreePredicate' "$out"
 out=$(run tool Shuffleboard "$root/rio" -- --x "a b")
 has "tool of the project's version, in it" "RAN 2026.2.1 shuffleboard in $root/rio" "$out"
 has "tool args" $'ARG --x\nARG a b' "$out"

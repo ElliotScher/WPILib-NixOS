@@ -17,10 +17,13 @@ let
     environments));
 
   # VERSION<tab>COMMAND<tab>DERIVATION of every version's tools, likewise: a
-  # tool started on its own (`wpilib tool`) downloads only itself.
+  # tool started on its own (`wpilib tool`) downloads only itself. One that
+  # nixpkgs' config doesn't allow (the unfree Driver Station) is "unfree:NAME".
   toolTable = pkgs.writeText "wpilib-tools" (lib.concatLines (lib.concatLists (lib.mapAttrsToList
     (version: env: lib.mapAttrsToList
-      (command: tool: "${version}\t${command}\t${builtins.unsafeDiscardOutputDependency tool.drvPath}")
+      (command: tool: "${version}\t${command}\t${
+        if tool.meta.available then builtins.unsafeDiscardOutputDependency tool.drvPath
+        else "unfree:${lib.getName tool}"}")
       (removeAttrs env.tools [ "all" ]))
     environments)));
 in

@@ -15,7 +15,7 @@ let
   toolMeta = pkgs.callPackage ./tool-meta.nix { };
   # One app entry per tool, which asks which version to start.
   toolEntries = lib.mapAttrs' (command: name: lib.nameValuePair "wpilib-${command}" {
-    inherit name;
+    name = toolMeta.displayName name;
     genericName = toolMeta.descriptions.${name} or name;
     comment = "${toolMeta.descriptions.${name} or name}, from the WPILib version you pick";
     exec = "${lib.getExe cfg.package} tool ${command} --pick";

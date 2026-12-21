@@ -11,8 +11,10 @@
       system = "x86_64-linux";
       pkgs = import nixpkgs {
         inherit system;
-        # The C/C++ extension for VS Code.
-        config.allowUnfreePredicate = pkg: lib.hasPrefix "vscode-extension-" (lib.getName pkg);
+        # The C/C++ extension for VS Code, and the FIRST Driver Station (only
+        # downloaded when it's started).
+        config.allowUnfreePredicate = pkg: lib.hasPrefix "vscode-extension-" (lib.getName pkg)
+          || lib.getName pkg == "first-driverstation";
       };
       launcher = import ./nix/launcher.nix { inherit pkgs; };
       inherit (import ./nix/versions.nix { inherit lib; }) versions defaultToolsVersion attrName;
@@ -35,6 +37,9 @@
       # The launcher, its app entry and its options (including the tools), for
       # home-manager.
       homeModules.default = import ./nix/home-module.nix;
+
+      # Controller access for the FIRST Driver Station, for NixOS.
+      nixosModules.default = import ./nix/nixos-module.nix;
 
       # `pkgs.wpilibTools."<version>"`: every version's tools, built with your
       # nixpkgs, e.g. for environment.systemPackages.

@@ -1,4 +1,4 @@
-# What the app entries of WPILib's tools show: icons and descriptions, by tool.
+# What the app entries of WPILib's tools show: names, icons and descriptions, by tool.
 # Shared by nix/tools.nix (each version's own entries) and nix/home-module.nix
 # (one entry per tool, which asks for the version).
 { fetchurl }:
@@ -41,10 +41,13 @@ let
     RobotBuilder = "Generate robot projects from a description";
     AdvantageScope = "Robot telemetry and log viewer";
     Elastic = "Robot dashboard";
+    DriverStation = "Enable, drive and monitor the robot";
   };
 in
 {
   inherit icons wpilibIcon descriptions;
+  # How an app entry names a tool, where its own name isn't a good one.
+  displayName = name: { DriverStation = "FIRST Driver Station"; }.${name} or name;
   # An icon for any tool, by command: the Java tools have none of their own.
   iconFor = command: icons.${command} or wpilibIcon;
 }

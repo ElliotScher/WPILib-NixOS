@@ -376,6 +376,12 @@
         "version": "2025.2.0",
         "url": "https://github.com/Gold872/elastic_dashboard/releases/download/v2025.2.0/Elastic-WPILib-Linux.zip",
         "sha256": "412ce847b51601a7bbe6c22bf5c334b6e8b75eec9b75065c40c95969acd24019"
+      },
+      "DriverStation": {
+        "kind": "driverstation",
+        "version": "2027.0.0-alpha-1",
+        "url": "https://github.com/wpilibsuite/FirstDriverStation-Public/releases/download/v2027.0.0-alpha-1/FirstDriverStation-linux-x64-2027.0.0-alpha-1.tar.gz",
+        "sha256": "b4fdf7fa8866dff98884681cca416b1c708ce151dab5e75edcdcfdd7270d98ce"
       }
     }
   },
@@ -428,6 +434,12 @@
         "version": "2027.0.0-alpha3",
         "url": "https://github.com/Gold872/elastic_dashboard/releases/download/v2027.0.0-alpha3/Elastic-WPILib-Linux.zip",
         "sha256": "0f983ce1ed19b9e5a76f6c6ab94fe05077dc4fcecf4a356bab8c9023e5ce8823"
+      },
+      "DriverStation": {
+        "kind": "driverstation",
+        "version": "2027.0.0-alpha-2",
+        "url": "https://github.com/wpilibsuite/FirstDriverStation-Public/releases/download/v2027.0.0-alpha-2/FirstDriverStation-linux-x64-2027.0.0-alpha-2.tar.gz",
+        "sha256": "3270d5e854126283dade342b5eef9a0fa51e341f593b832d0873aa1d39f97a2f"
       }
     }
   },
@@ -480,6 +492,12 @@
         "version": "2027.0.0-alpha7",
         "url": "https://github.com/Gold872/elastic_dashboard/releases/download/v2027.0.0-alpha7/Elastic-WPILib-Linux.zip",
         "sha256": "bc443f19abadd63e799a5dccc7dab4e0739bd25eae88287a4c7ed1c31978f920"
+      },
+      "DriverStation": {
+        "kind": "driverstation",
+        "version": "2027.0.0-alpha-5",
+        "url": "https://github.com/wpilibsuite/FirstDriverStation-Public/releases/download/v2027.0.0-alpha-5/FirstDriverStation-linux-x64-2027.0.0-alpha-5.tar.gz",
+        "sha256": "7baef3c4e0113a66b3cf31ed9d07149a5863cc80b1b2e7aa1c0354e3f9d5ced0"
       }
     }
   },
@@ -532,6 +550,12 @@
         "version": "2027.0.0-alpha8",
         "url": "https://github.com/Gold872/elastic_dashboard/releases/download/v2027.0.0-alpha8/Elastic-WPILib-Linux.zip",
         "sha256": "fbd97930c52941337695993ccd1257fd184107386a22489d68888804e7258c38"
+      },
+      "DriverStation": {
+        "kind": "driverstation",
+        "version": "2027.0.0-alpha-6",
+        "url": "https://github.com/wpilibsuite/FirstDriverStation-Public/releases/download/v2027.0.0-alpha-6/FirstDriverStation-linux-x64-2027.0.0-alpha-6.tar.gz",
+        "sha256": "69e2015bd382c4a9264d998ca7a45a4d73b2a917fe11192beec6234fafcdbff6"
       }
     }
   },
@@ -584,6 +608,12 @@
         "version": "2027.0.0-alpha9",
         "url": "https://github.com/Gold872/elastic_dashboard/releases/download/v2027.0.0-alpha9/Elastic-WPILib-Linux.zip",
         "sha256": "a538b9963b74a64cf613abb49957dca25578f33fd421cd383e321ff8b6bda764"
+      },
+      "DriverStation": {
+        "kind": "driverstation",
+        "version": "2027.0.0-alpha-7",
+        "url": "https://github.com/wpilibsuite/FirstDriverStation-Public/releases/download/v2027.0.0-alpha-7/FirstDriverStation-linux-x64-2027.0.0-alpha-7.tar.gz",
+        "sha256": "70a9eef1915ef10a85114d8305e94b026b1de95bd85e06f82dffd0186fb9146c"
       }
     }
   },
@@ -636,6 +666,12 @@
         "version": "2027.0.0-alpha10",
         "url": "https://github.com/Gold872/elastic_dashboard/releases/download/v2027.0.0-alpha10/Elastic-WPILib-Linux.zip",
         "sha256": "b21083bb643aed8352409ea989392610e9c8158dba76f7c00383c6947b8bda79"
+      },
+      "DriverStation": {
+        "kind": "driverstation",
+        "version": "2027.0.0-alpha-8",
+        "url": "https://github.com/wpilibsuite/FirstDriverStation-Public/releases/download/v2027.0.0-alpha-8/FirstDriverStation-linux-x64-2027.0.0-alpha-8.tar.gz",
+        "sha256": "abc006cc9b6a901977838838377a665a96b102f19aedeb4a168ebc6726e73506"
       }
     }
   },
@@ -688,6 +724,12 @@
         "version": "2027.0.0-beta1",
         "url": "https://github.com/Gold872/elastic_dashboard/releases/download/v2027.0.0-beta1/Elastic-WPILib-Linux.zip",
         "sha256": "3a48b3e5f6fef4928d8ac09e148e12ca2eadb33ee730d9584d972fbc8f34bbc9"
+      },
+      "DriverStation": {
+        "kind": "driverstation",
+        "version": "2027.1.0-beta",
+        "url": "https://github.com/wpilibsuite/FirstDriverStation-Public/releases/download/v2027.1.0-beta/FirstDriverStation-linux-x64-2027.1.0-beta.tar.gz",
+        "sha256": "9a0587665de930e7a3f9988f5979d5f8428dae6157b6d3568afbd5fd08a7e9a6"
       }
     }
   }

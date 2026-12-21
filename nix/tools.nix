@@ -1,9 +1,11 @@
 # The tools of one WPILib release, as its installer ships them: WPILib's own
 # (Glass, SysId, ... and for 2026 also Shuffleboard and the other Java tools)
 # at the release's version, and the AdvantageScope and Elastic it bundles.
+# From 2027 on, also the FIRST Driver Station released with it.
 #
 # Returns one package per tool, named by its command (`glass`, `sysid`, ...),
-# and `all`: every one of them, with their desktop entries.
+# and `all`: every one of them but the Driver Station, with their desktop
+# entries.
 #
 # Like frc-nix's packages, but made from the exact artifacts named in
 # nix/versions.json for this version, rather than for one version only.
@@ -13,14 +15,14 @@ let
   guiLibs = pkgs.callPackage ./gui-libs.nix { };
   jdk = pkgs."jdk${toString spec.jdk}";
 
-  inherit (pkgs.callPackage ./tool-meta.nix { }) icons wpilibIcon descriptions;
+  inherit (pkgs.callPackage ./tool-meta.nix { }) icons wpilibIcon descriptions displayName;
 
   # A desktop entry per tool; the version is in the name, as several
   # versions' tools can be installed at once. It starts its own version's
   # binary by path, not whichever `glass` comes first on PATH.
   desktopItem = name: command: iconFile: pkgs.makeDesktopItem {
     name = "wpilib-${version}-${command}";
-    desktopName = "${name} (WPILib ${version})";
+    desktopName = "${displayName name} (WPILib ${version})";
     genericName = descriptions.${name} or name;
     comment = "${descriptions.${name} or name}, from WPILib ${version}";
     exec = "@out@/bin/${command} %F";
@@ -182,21 +184,64 @@ let
       meta = meta name tool;
     };
 
-  builders = { inherit native java advantagescope elastic; };
+  # The FIRST Driver Station (2027 on): a self-contained .NET (Avalonia) app.
+  # Its license lets you use it, not pass it on, so it's unfree, and it's left
+  # out of `all` (and so of the environments): it's only downloaded when it's
+  # started. It reads the keyboard and controllers through /dev/input and
+  # hidraw, which nixosModules.default gives access to. All it loads is in its
+  # RUNPATH, so it also works setgid, where the loader ignores LD_LIBRARY_PATH.
+  driverstation = name: tool:
+    pkgs.stdenv.mkDerivation {
+      pname = "first-driverstation";
+      inherit (tool) version;
+      src = fetch name tool;
+      nativeBuildInputs = with pkgs; [ autoPatchelfHook ];
+      # Linked, and what its SDL may dlopen() (from its ELF dlopen notes).
+      buildInputs = with pkgs; [ stdenv.cc.cc.lib libinput libusb1 avahi fontconfig ] ++ sdlLibs;
+      autoPatchelfIgnoreMissingDeps = sdlIgnored;
+      # What .NET and Avalonia dlopen() without saying so.
+      runtimeDependencies = with pkgs; [
+        libGL libglvnd libgbm libdrm wayland libxkbcommon libx11 libice libsm libxcursor libxext
+        libxfixes libxi libxrandr dbus gtk3
+      ] ++ map lib.getLib [ icu openssl krb5 systemd ];
+      sourceRoot = ".";
+      dontStrip = true; # .NET's single-file bundle sits after the ELF
+      installPhase = ''
+        runHook preInstall
+        mkdir -p $out/libexec/driverstation $out/bin $out/share/licenses/first-driverstation
+        install -m755 FirstDriverStation $out/libexec/driverstation/
+        install -m644 *.so $out/libexec/driverstation/
+        install -m644 License.txt $out/share/licenses/first-driverstation/
+        ln -s $out/libexec/driverstation/FirstDriverStation $out/bin/driverstation
+        install -Dm644 ${wpilibIcon} $out/share/icons/hicolor/scalable/apps/wpilib-driverstation.svg
+        runHook postInstall
+      '';
+      postInstall = installDesktopItem (desktopItem name "driverstation" "wpilib-driverstation");
+      meta = meta name tool // {
+        description = "FIRST Driver Station ${tool.version}, for WPILib ${version}";
+        homepage = "https://github.com/wpilibsuite/FirstDriverStation-Public";
+        license = lib.licenses.unfree;
+        mainProgram = "driverstation";
+      };
+    };
 
-  tools = lib.mapAttrs' (name: tool:
+  builders = { inherit native java advantagescope elastic driverstation; };
+
+  build = specs: lib.mapAttrs' (name: tool:
     lib.nameValuePair (lib.toLower name) (builders.${tool.kind} name tool))
-    spec.tools;
+    specs;
+  # Those that come with the version's environment: all but the Driver Station.
+  bundled = lib.filterAttrs (_: tool: tool.kind != "driverstation") spec.tools;
 in
-tools // {
+build spec.tools // {
   all = pkgs.buildEnv {
     name = "wpilib-${version}-tools";
-    paths = lib.attrValues tools;
+    paths = lib.attrValues (build bundled);
     pathsToLink = [ "/bin" "/share/applications" "/share/icons" ];
     passthru = {
-      inherit tools;
+      tools = build bundled;
       # As WPILib names them, for VS Code's Start Tool menu.
-      names = lib.attrNames spec.tools;
+      names = lib.attrNames bundled;
     };
   };
 }
